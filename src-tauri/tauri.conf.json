@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Nebula",
+  "version": "0.2.0",
+  "identifier": "com.nebula.desktop",
+  "build": {
+    "beforeDevCommand": "bun run desktop:web:dev",
+    "devUrl": "http://127.0.0.1:5173",
+    "beforeBuildCommand": "bun run desktop:web:build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Nebula",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 980,
+        "minHeight": 640,
+        "center": true,
+        "decorations": false,
+        "devtools": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:*"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "resources": {
+      "../../nebula-agent/nebula": "runtime/nebula"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDc3Rjc2RDc5NjQ2MkM4OUYKUldTZnlHSmtlVzMzZHhKM2pGTVhqRGxQTXZxODJyaE5NY3A3S253TDMzOGJLSW9ROGU3Ry9FNjEK"
+    }
+  }
+}

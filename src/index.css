@@ -1,0 +1,29 @@
+@import "tailwindcss";
+/* Include the installed compiled UI so responsive rules follow host utilities. */
+@source "../node_modules/@nebula/runtime-ui/dist";
+
+/* The image overlay blocks pane-local captions; restore the host caption above it. */
+html:has([data-image-preview-backdrop]) .desktop-caption-drag-region {
+  pointer-events: auto;
+}
+
+.desktop-window-controls::before {
+  inset: -0.25rem -0.75rem -0.375rem;
+  border-radius: 0.75rem;
+  filter: blur(8px);
+  transform: none;
+}
+
+.desktop-window-button:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+html[data-theme='light'] .desktop-window-button:hover {
+  background: rgb(0 0 0 / 8%);
+}
+
+.desktop-window-button-close:hover,
+html[data-theme='light'] .desktop-window-button-close:hover {
+  background: var(--color-status-danger);
+  color: #fff;
+}

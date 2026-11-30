@@ -1,0 +1,98 @@
+# Local development
+
+Nebula Desktop hosts the shared UI in a Tauri window and supervises a local
+Agent. It does not require a Cloud account.
+
+## Linux
+
+Install Bun 1.3.10, Rust and [Tauri's Linux prerequisites](https://v2.tauri.app/start/prerequisites/).
+Build `nebula` in a sibling `nebula-agent` checkout. From the Desktop root:
+
+```sh
+bun install --frozen-lockfile
+NEBULA_DESKTOP_RUNTIME="$(realpath ../nebula-agent/nebula)" bun run desktop:dev
+```
+
+`NEBULA_DESKTOP_RUNTIME` can point to another Agent binary. To create local
+bundles, use `bash scripts/bundle-linux.sh`; this helper expects the sibling
+checkout to be named `nebula-agent`. It builds against your local system, so its
+AppImage does not guarantee compatibility with older distributions. Qualified
+releases use the [Linux pipeline](linux-pipeline.md).
+
+## Windows and WSL 2
+
+The native window runs on Windows; the Agent runs inside WSL 2. Release bundles
+can include a minimal Ubuntu image that the app imports as its own `Nebula`
+distribution. Existing distributions it did not create are left alone. Without
+a bundled image, development defaults to `Ubuntu`; `NEBULA_WSL_DISTRO` selects
+another distribution.
+
+For a local Windows bundle, install Bun, Rust/MSVC and Visual Studio C++ tools
+on Windows, plus Docker and the Agent build dependencies in WSL. Run
+`scripts/bundle-windows.ps1` in PowerShell with `-DesktopRepo` and `-AgentRepo`
+set to your Linux checkout paths and `-Distro` if it is not Ubuntu. Those paths
+default to the maintainer's environment; pass them explicitly on another machine.
+Use `-Jobs 2` to limit build parallelism. See [Windows checks](windows-release.md)
+before distributing an installer.
+
+## Workspaces
+
+The default is `~/NebulaWorkspace` on Linux and `%USERPROFILE%\NebulaWorkspace`
+on Windows. Set `NEBULA_DESKTOP_WORKSPACE` to an absolute path for a separate
+workspace. Chats, credentials and usage live under its `.nebula` directory and
+persist across app updates. Back it up before importing or replacing data.
+Linux runtime diagnostics are written to `.nebula/desktop-runtime.log`.
+
+## Develop the shared UI
+
+Normal builds use the pinned UI archive. For live source changes, check out
+`nebula-frontend` beside Desktop and run:
+
+```sh
+bun run desktop:dev:ui
+```
+
+`NEBULA_UI_SOURCE` selects a different UI checkout. `bun run dev:ui` opens the
+browser version instead; it is not the native window. Package and installer
+builds keep using the pinned archive. See the UI repository's packaging guide
+when preparing a replacement archive.
+
+## Claude Code setup
+
+Settings offers Install Claude Code when missing, Sign in when installed but
+signed out, and Check connection when connected. Help is a separate link.
+Installation runs the official Anthropic installer only after an explicit
+click. Sign-in runs `claude auth login` in an interactive setup terminal; the
+browser handles authentication and the terminal accepts a pasted code if
+Claude requests one. Connection is verified through `/auth/claude?refresh=1`
+before models are refreshed. Successful jobs retain their output and show Done;
+failed jobs retain their output and expose Retry. Process completion is watched
+independently of terminal EOF so Windows ConPTY cannot keep setup open.
+
+Windows uses Nebula's active WSL distribution. The CLI and its configuration
+live under the app's local data directory, `providers/claude/{home,config,bin}`,
+on the Windows filesystem, outside the disposable distro. A fixed wrapper
+sets HOME and CLAUDE_CONFIG_DIR consistently for both runtime calls and setup.
+The regular Desktop terminal uses that same wrapper through PATH. This keeps
+installation and authentication across distro replacements without reading its credential files into JavaScript or Nebula chat history. Native Linux/macOS use the
+user's normal CLI installation and home/configuration.
+
+Only fixed install/login actions are accepted over IPC. Closing or cancelling
+the setup stops its process group. Installation is limited to ten minutes and
+sign-in to five; Windows also enforces a Linux-side deadline if the host exits.
+Only recognized HTTPS Claude authorization links can open the host browser;
+setup output remains in the terminal rather than persistent application logs.
+
+Offline checks:
+
+```sh
+bun test tests/claudeSetupLinks.test.ts
+CARGO_BUILD_JOBS=2 cargo test --manifest-path src-tauri/Cargo.toml claude_setup
+```
+
+The installer/login test uses a fixture curl/CLI and temporary directories;
+it does not download Claude, use provider credentials or invoke a model.
+Real installation and browser authentication must still be tested manually.
+
+Windows environment selection and its persistence rules are described in
+[Windows WSL environments](windows-wsl.md).

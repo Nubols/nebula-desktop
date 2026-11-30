@@ -1,0 +1,310 @@
+//! Windows-only environment preference; never manages a user-owned distro.
+#![cfg_attr(not(windows), allow(dead_code))]
+use serde::{Deserialize, Serialize};
+use std::sync::Mutex;
+#[cfg(windows)]
+use tauri::Manager;
+
+pub const SELECTION_REQUIRED: &str = "WSL_SELECTION_REQUIRED: ";
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Environment {
+    Managed,
+    Existing {
+        distro: String,
+        user: Option<String>,
+    },
+}
+static ACTIVE: Mutex<Option<Environment>> = Mutex::new(None);
+
+pub fn activate(environment: Environment) {
+    if let Ok(mut active) = ACTIVE.lock() {
+        *active = Some(environment);
+    }
+}
+pub fn active() -> Option<Environment> {
+    ACTIVE.lock().ok().and_then(|active| active.clone())
+}
+pub fn user() -> Option<String> {
+    match active() {
+        Some(Environment::Existing { user, .. }) => user,
+        _ => None,
+    }
+}
+pub fn managed() -> bool {
+    matches!(active(), Some(Environment::Managed))
+}
+pub fn distro() -> String {
+    match active() {
+        Some(Environment::Managed) => super::wsl_setup::DISTRO.into(),
+        Some(Environment::Existing { distro, .. }) => distro,
+        None => std::env::var("NEBULA_WSL_DISTRO")
+            .ok()
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(|| "Ubuntu".into()),
+    }
+}
+pub fn validate(environment: &Environment, distributions: &[String]) -> Result<(), String> {
+    if let Environment::Existing { distro, user } = environment {
+        if !distributions.iter().any(|name| name == distro) {
+            return Err("Select an installed WSL distribution.".into());
+        }
+        if let Some(user) = user {
+            if user.is_empty()
+                || user.starts_with('-')
+                || !user
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || "_-.".contains(c))
+            {
+                return Err("Enter a valid Linux username, or leave it blank to use the distribution's default user.".into());
+            }
+        }
+    }
+    Ok(())
+}
+pub fn first_selection(saved: Option<Environment>, existing_managed: bool) -> Option<Environment> {
+    saved.or_else(|| existing_managed.then_some(Environment::Managed))
+}
+
+#[cfg(windows)]
+pub mod windows {
+    use super::*;
+    use std::os::windows::process::CommandExt;
+    use std::{fs, process::Command};
+    use tauri::Manager;
+
+    fn path(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+        Ok(app
+            .path()
+            .app_config_dir()
+            .map_err(|e| e.to_string())?
+            .join("wsl-environment.json"))
+    }
+    pub fn load(app: &tauri::AppHandle) -> Result<Option<Environment>, String> {
+        let saved = match fs::read(path(app)?) {
+            Ok(bytes) => Some(
+                serde_json::from_slice(&bytes)
+                    .map_err(|e| format!("Cannot read WSL environment preference: {e}"))?,
+            ),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+            Err(e) => return Err(e.to_string()),
+        };
+        // Preserve existing Desktop installations without prompting or switching.
+        let existing = std::env::var("LOCALAPPDATA").ok().is_some_and(|base| {
+            std::path::Path::new(&base)
+                .join("Nebula/wsl/image-version")
+                .is_file()
+        });
+        Ok(first_selection(saved, existing))
+    }
+    pub fn selection(app: &tauri::AppHandle) -> Result<Environment, String> {
+        if let Some(saved) = load(app)? {
+            return Ok(saved);
+        }
+        if let Ok(distro) = std::env::var("NEBULA_WSL_DISTRO") {
+            if !distro.trim().is_empty() {
+                return Ok(Environment::Existing { distro, user: None });
+            }
+        }
+        Err(format!(
+            "{SELECTION_REQUIRED}Choose the Linux environment for Nebula."
+        ))
+    }
+    pub fn distributions() -> Result<Vec<String>, String> {
+        let output = Command::new("wsl.exe")
+            .args(["--list", "--quiet"])
+            .creation_flags(super::super::CREATE_NO_WINDOW)
+            .output()
+            .map_err(|e| e.to_string())?;
+        if !output.status.success() {
+            return Err("Could not list distributions. WSL may need to be installed first.".into());
+        }
+        Ok(super::super::wsl_setup::decode_wsl_output(&output.stdout)
+            .lines()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(String::from)
+            .collect())
+    }
+    pub fn probe(app: &tauri::AppHandle, environment: &Environment) -> Result<(), String> {
+        if let Environment::Existing { distro, user } = environment {
+            validate(environment, &distributions()?)?;
+            let binary = super::super::wsl_runtime::stage(app, distro, user.as_deref())?;
+            let workspace = super::super::wsl_path(&super::super::workspace(app)?)?;
+            let mut command = Command::new("wsl.exe");
+            command.args(["--distribution", distro]);
+            if let Some(user) = user {
+                command.args(["--user", user]);
+            }
+            let output = command.args(["--exec", "sh", "-c", r#"
+set -eu
+case "$(uname -r | tr '[:upper:]' '[:lower:]')" in *wsl2*) ;; *) echo 'WSL 2 is required.' >&2; exit 1;; esac
+test -n "$HOME" && test -d "$HOME" || { echo 'The Linux user has no home directory.' >&2; exit 1; }
+for tool in bash setsid timeout curl; do command -v "$tool" >/dev/null || { printf 'Missing dependency: %s\n' "$tool" >&2; exit 1; }; done
+test -d "$2" && test -w "$2" || { echo 'The Windows workspace is not writable from this distribution.' >&2; exit 1; }
+"$1" --version
+"#, "nebula-environment-check", &binary, &workspace])
+                .creation_flags(super::super::CREATE_NO_WINDOW).output().map_err(|e| e.to_string())?;
+            if !output.status.success() {
+                return Err(format!(
+                    "Existing WSL environment check failed: {}",
+                    super::super::wsl_setup::decode_wsl_output(&output.stderr).trim()
+                ));
+            }
+        }
+        Ok(())
+    }
+    pub fn save(app: &tauri::AppHandle, environment: &Environment) -> Result<(), String> {
+        let path = path(app)?;
+        fs::create_dir_all(path.parent().unwrap()).map_err(|e| e.to_string())?;
+        // Atomic small preference update; credentials and workspace data are untouched.
+        let temporary = path.with_extension(format!("{}.tmp", super::super::random_token()));
+        let result = (|| {
+            let mut file = std::fs::OpenOptions::new()
+                .create_new(true)
+                .write(true)
+                .open(&temporary)
+                .map_err(|e| e.to_string())?;
+            use std::io::Write;
+            file.write_all(&serde_json::to_vec_pretty(environment).map_err(|e| e.to_string())?)
+                .map_err(|e| e.to_string())?;
+            file.sync_all().map_err(|e| e.to_string())?;
+            drop(file);
+            fs::rename(&temporary, path).map_err(|e| e.to_string())
+        })();
+        if result.is_err() {
+            let _ = fs::remove_file(temporary);
+        }
+        result
+    }
+}
+
+#[derive(Serialize)]
+pub struct Status {
+    selection: Option<Environment>,
+    distributions: Vec<String>,
+    warning: Option<String>,
+}
+#[tauri::command]
+pub async fn wsl_environment_status(app: tauri::AppHandle) -> Result<Status, String> {
+    #[cfg(windows)]
+    {
+        tauri::async_runtime::spawn_blocking(move || {
+            let selection = match windows::selection(&app) {
+                Ok(selected) => Some(selected),
+                Err(error) if error.starts_with(SELECTION_REQUIRED) => None,
+                Err(error) => return Err(error),
+            };
+            let (distributions, warning) = match windows::distributions() {
+                Ok(names) => (names, None),
+                Err(e) => (vec![], Some(e)),
+            };
+            Ok(Status {
+                selection,
+                distributions,
+                warning,
+            })
+        })
+        .await
+        .map_err(|e| e.to_string())?
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = app;
+        Err("WSL selection is only available on Windows.".into())
+    }
+}
+#[tauri::command]
+pub async fn wsl_environment_save(
+    app: tauri::AppHandle,
+    environment: Environment,
+) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        tauri::async_runtime::spawn_blocking(move || {
+            // Validate before stopping any running work or writing preferences.
+            windows::probe(&app, &environment)?;
+            let state = app.state::<super::RuntimeState>();
+            // Same lock order as runtime_config prevents concurrent runtime startup.
+            let mut owned = state.owned.lock().map_err(|e| e.to_string())?;
+            let mut config = state.config.lock().map_err(|e| e.to_string())?;
+            windows::save(&app, &environment)?;
+            app.state::<super::terminal::Terminals>().stop();
+            if let Some(runtime) = owned.take() {
+                runtime.stop();
+            }
+            *config = Err("Linux environment changed; reconnecting.".into());
+            Ok(())
+        })
+        .await
+        .map_err(|e| e.to_string())?
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (app, environment);
+        Err("WSL selection is only available on Windows.".into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn preserves_existing_installations_but_prompts_new_users() {
+        assert_eq!(first_selection(None, false), None);
+        assert_eq!(first_selection(None, true), Some(Environment::Managed));
+        let custom = Environment::Existing {
+            distro: "Ubuntu".into(),
+            user: Some("jorge".into()),
+        };
+        assert_eq!(first_selection(Some(custom.clone()), true), Some(custom));
+    }
+    #[test]
+    fn only_accepts_installed_distributions_and_safe_usernames() {
+        let names = vec!["Ubuntu".into()];
+        for user in [None, Some("jorge".into())] {
+            assert!(validate(
+                &Environment::Existing {
+                    distro: "Ubuntu".into(),
+                    user
+                },
+                &names
+            )
+            .is_ok());
+        }
+        assert!(validate(
+            &Environment::Existing {
+                distro: "Missing".into(),
+                user: None
+            },
+            &names
+        )
+        .is_err());
+        assert!(validate(
+            &Environment::Existing {
+                distro: "Ubuntu".into(),
+                user: Some("--root".into())
+            },
+            &names
+        )
+        .is_err());
+        assert!(validate(&Environment::Managed, &[]).is_ok());
+    }
+    #[test]
+    fn round_trips_preferences_and_rejects_unknown_modes() {
+        for environment in [
+            Environment::Managed,
+            Environment::Existing {
+                distro: "Ubuntu".into(),
+                user: None,
+            },
+        ] {
+            let bytes = serde_json::to_vec(&environment).unwrap();
+            assert_eq!(
+                serde_json::from_slice::<Environment>(&bytes).unwrap(),
+                environment
+            );
+        }
+        assert!(serde_json::from_str::<Environment>(r#"{"mode":"automatic"}"#).is_err());
+    }
+}
