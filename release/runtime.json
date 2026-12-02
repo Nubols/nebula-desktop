@@ -1,12 +1,12 @@
 {
-  "agentRevision": "0df1ea9cb87c432a0951a56b95aa3e5cb18faf4c",
+  "agentRevision": "29417f07abf21b0c027c15905fc571051e936561",
   "runtimeApiVersion": "1",
-  "uiVersion": "0.2.0",
-  "uiSha256": "f6af2680c65e9974f061701bd4b8b3f3961d0d7c2fb7e475cf824b24b2dad904",
+  "uiVersion": "0.2.1",
+  "uiSha256": "f979723afac63121c1ee4812501f92c961c4097d4d85e6368140bac9c244215c",
   "platforms": [
     "windows-x86_64-wsl-ubuntu",
     "linux-x86_64-ubuntu-24.04"
   ],
-  "runtimeSha256": "598e63bb7fbb19d7817a7656ccab465342fcf839c9a3e4baa0974502f4067833",
-  "agentVersion": "0.2.0"
+  "runtimeSha256": "003383e64ae19c9d96fc47544edc13660bde700a4aafe9308b45e8736deedee4",
+  "agentVersion": "0.2.1"
 }
