@@ -39,7 +39,18 @@ def children(pid):
         if additional <= descendants:
             break
         descendants |= additional
-    return [path for child, (_parent, name, path) in processes.items() if child in descendants and name == 'nebula']
+    runtimes = []
+    for child, (_parent, name, path) in processes.items():
+        if child not in descendants or name != 'nebula':
+            continue
+        try:
+            # Startup also invokes a short-lived nebula --version probe.
+            # Only the owned HTTP service has the runtime token and port.
+            if b'--serve' in (path / 'cmdline').read_bytes().split(b'\0'):
+                runtimes.append(path)
+        except OSError:
+            pass
+    return runtimes
 
 
 def nodes(root=None):
@@ -279,11 +290,16 @@ with (home / 'desktop.log').open('w') as log:
                 wait(lambda: location.queryText().getText(0, -1) == str(picked), 'complete native file path')
                 key('tab')
                 def open_control():
-                    button = find('Open')
-                    return button if button is not None and button.getState().contains(pyatspi.STATE_SENSITIVE) else None
+                    for button in nodes(chooser):
+                        state = button.getState()
+                        if (button.name == 'Open' and state.contains(pyatspi.STATE_SENSITIVE)
+                                and state.contains(pyatspi.STATE_SHOWING)):
+                            return button
+                    return None
                 button = wait(open_control, 'native chooser ready to open the selected path')
-                button.queryComponent().grabFocus()
-                key('spc')
+                # Wayland does not guarantee keyboard focus after AT-SPI grabFocus.
+                # Invoke this chooser's Open action and verify the returned file.
+                activate(button)
                 wait(lambda: find('Select files for Nebula') is None, 'native chooser confirmed selection')
                 wait(lambda: find('Remove release-file.txt'), 'selected native attachment')
                 checks.append('native-file-picker')
