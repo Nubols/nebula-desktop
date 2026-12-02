@@ -100,7 +100,7 @@ class Guest:
         if checksum(disk) != spec['sha256']:
             raise ValueError('Cached guest image checksum mismatch')
         self.container = command('docker', 'run', '-d', '--rm', '--network', 'host', '--device', '/dev/kvm',
-            '--label', 'nebula.release.fixture=desktop', '--user', str(os.getuid()) + ':' + str(os.getgid()),
+            '--label', 'nubols.release.fixture=desktop', '--user', str(os.getuid()) + ':' + str(os.getgid()),
             '--group-add', str(os.stat('/dev/kvm').st_gid), '-v', str(work) + ':/work',
             '-v', str(cache) + ':/images:ro', '-v', str(artifact) + ':/artifact:ro',
             image, 'sleep', 'infinity')
@@ -245,9 +245,9 @@ with open('/home/tester/gui-env.json', 'w') as output:
 os.execvp('openbox-session', ['openbox-session'])
 EOF
 chmod +x /home/tester/.local/bin/release-session
-printf '%s\n' '[Desktop Entry]' 'Name=Nebula release fixture' 'Type=Application' 'Exec=dbus-run-session -- /home/tester/.local/bin/release-session' | sudo tee /usr/share/xsessions/nebula-release.desktop >/dev/null
+printf '%s\n' '[Desktop Entry]' 'Name=Nubols release fixture' 'Type=Application' 'Exec=dbus-run-session -- /home/tester/.local/bin/release-session' | sudo tee /usr/share/xsessions/nubols-release.desktop >/dev/null
 sudo mkdir -p /etc/lightdm/lightdm.conf.d
-printf '%s\n' '[Seat:*]' 'autologin-user=tester' 'autologin-user-timeout=0' 'user-session=nebula-release' | sudo tee /etc/lightdm/lightdm.conf.d/90-nebula-release.conf >/dev/null
+printf '%s\n' '[Seat:*]' 'autologin-user=tester' 'autologin-user-timeout=0' 'user-session=nubols-release' | sudo tee /etc/lightdm/lightdm.conf.d/90-nebula-release.conf >/dev/null
 sudo systemctl enable lightdm
 sudo systemctl restart lightdm
 """
@@ -255,15 +255,15 @@ sudo systemctl restart lightdm
                 setup = """set -eu
 cat > /home/tester/wayland-session.py <<'EOF'
 import json, os, pathlib, subprocess, time
-env = dict(os.environ, GDK_BACKEND='wayland', WAYLAND_DISPLAY='nebula-release')
+env = dict(os.environ, GDK_BACKEND='wayland', WAYLAND_DISPLAY='nubols-release')
 with open('/home/tester/weston-launch.log', 'w') as log:
     child = subprocess.Popen(['weston', '--backend=drm-backend.so', '--use-pixman',
-                              '--socket=nebula-release', '--idle-time=0',
+                              '--socket=nubols-release', '--idle-time=0',
                               '--log=/home/tester/weston.log'], env=env, stdout=log, stderr=log)
     for _ in range(300):
         if child.poll() is not None:
             raise SystemExit('Weston exited before readiness')
-        if pathlib.Path(env['XDG_RUNTIME_DIR'], 'nebula-release').is_socket():
+        if pathlib.Path(env['XDG_RUNTIME_DIR'], 'nubols-release').is_socket():
             subprocess.run(['dbus-update-activation-environment', 'WAYLAND_DISPLAY', 'GDK_BACKEND',
                             'XDG_RUNTIME_DIR'], env=env, check=True)
             keys = ('HOME', 'GDK_BACKEND', 'WAYLAND_DISPLAY', 'XDG_RUNTIME_DIR', 'DBUS_SESSION_BUS_ADDRESS')
@@ -316,7 +316,7 @@ sudo systemctl restart getty@tty1
                 guest.copy(previous, '/home/tester/predecessor.deb')
                 identity = guest.ssh('dpkg-deb -f /home/tester/candidate.deb Package')
                 current_version = guest.ssh('dpkg-deb -f /home/tester/candidate.deb Version')
-                before_config = guest.ssh('sha256sum /home/tester/ReleaseWorkspace-deb/.nebula/config.json').split()[0]
+                before_config = guest.ssh('sha256sum /home/tester/ReleaseWorkspace-deb/.nubols/config.json').split()[0]
                 for label, package, version in (
                     ('bootstrap-initialization', 'predecessor.deb', predecessor['version']),
                     ('upgrade', 'candidate.deb', current_version),
@@ -329,7 +329,7 @@ sudo systemctl restart getty@tty1
                     if installed != version:
                         raise ValueError('Package transition installed an unexpected version')
                     result = exercise('/usr/bin/nebula-desktop', 'deb', resume=True)
-                    after_config = guest.ssh('sha256sum /home/tester/ReleaseWorkspace-deb/.nebula/config.json').split()[0]
+                    after_config = guest.ssh('sha256sum /home/tester/ReleaseWorkspace-deb/.nubols/config.json').split()[0]
                     if after_config != before_config:
                         raise ValueError('Package transition changed user configuration')
                     result['transition'] = label
@@ -348,7 +348,7 @@ sudo systemctl restart getty@tty1
                 guest.copy(selected['portable'], '/home/tester/portable.tar.gz')
                 guest.ssh('mkdir /home/tester/portable; tar -xzf /home/tester/portable.tar.gz --no-same-owner -C /home/tester/portable')
                 print('Testing portable runtime ownership beside an installed Desktop', flush=True)
-                tested.append(exercise('/home/tester/portable/Nebula-portable/Nebula', 'portable-installed'))
+                tested.append(exercise('/home/tester/portable/Nubols-portable/Nubols', 'portable-installed'))
                 identity = guest.ssh('dpkg-deb -f /home/tester/candidate.deb Package')
                 guest.ssh('sudo apt-get remove -y ' + shlex.quote(identity))
                 guest.ssh('chmod +x /home/tester/candidate.AppImage; sudo modprobe fuse')
@@ -358,7 +358,7 @@ sudo systemctl restart getty@tty1
                 guest.ssh('mkdir /home/tester/extracted; cd /home/tester/extracted; /home/tester/candidate.AppImage --appimage-extract >/dev/null')
                 tested.append(exercise('/home/tester/extracted/squashfs-root/AppRun', 'appimage-extracted', extended))
                 tested[-1]['checks'].append('appimage-extracted-launch')
-                tested.append(exercise('/home/tester/portable/Nebula-portable/Nebula', 'portable', extended))
+                tested.append(exercise('/home/tester/portable/Nubols-portable/Nubols', 'portable', extended))
                 tested[-1]['checks'].append('portable-launch')
             result = {'checks': sorted({name for item in tested for name in item['checks']}),
                       'kernel': tested[0]['kernel'], 'packages': tested}
@@ -402,8 +402,8 @@ def main():
     parser.add_argument('--candidate', type=Path, required=True)
     parser.add_argument('--agent-source', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--cache', type=Path, default=Path.home() / '.cache/nebula-release-vm-images')
-    parser.add_argument('--image', default='nebula-compat-vm:dev')
+    parser.add_argument('--cache', type=Path, default=Path.home() / '.cache/nubols-release-vm-images')
+    parser.add_argument('--image', default='nubols-compat-vm:dev')
     parser.add_argument('--target', default='ubuntu-22.04', choices=('ubuntu-22.04', 'ubuntu-24.04'))
     parser.add_argument('--session', default='x11', choices=('x11', 'wayland'))
     parser.add_argument('--probe', action='store_true')

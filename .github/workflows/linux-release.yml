@@ -19,7 +19,7 @@ jobs:
   qualify:
     # Real guest kernels and graphical VMs require an explicitly managed host.
     # Never provision a runner or dispatch this workflow implicitly.
-    runs-on: [self-hosted, Linux, X64, nebula-release]
+    runs-on: [self-hosted, Linux, X64, nubols-release]
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
@@ -30,10 +30,10 @@ jobs:
         id: pins
         env:
           RELEASE_MANIFEST: ${{ inputs.manifest }}
-          READ_TOKEN: ${{ secrets.NEBULA_RELEASE_READ_TOKEN }}
-          RELEASE_STORE: ${{ vars.NEBULA_RELEASE_STORE }}
+          READ_TOKEN: ${{ secrets.NUBOLS_RELEASE_READ_TOKEN }}
+          RELEASE_STORE: ${{ vars.NUBOLS_RELEASE_STORE }}
         run: |
-          test -n "$READ_TOKEN" || { echo '::error::NEBULA_RELEASE_READ_TOKEN needs read-only Contents access to Agent and Frontend.'; exit 1; }
+          test -n "$READ_TOKEN" || { echo '::error::NUBOLS_RELEASE_READ_TOKEN needs read-only Contents access to Agent and Frontend.'; exit 1; }
           test -c /dev/kvm
           python3 coordinator/scripts/linux_release.py ci-input
       - uses: actions/checkout@v4
@@ -42,7 +42,7 @@ jobs:
           ref: ${{ steps.pins.outputs.agent }}
           path: repositories/nebula-agent
           fetch-depth: 0
-          token: ${{ secrets.NEBULA_RELEASE_READ_TOKEN }}
+          token: ${{ secrets.NUBOLS_RELEASE_READ_TOKEN }}
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -50,7 +50,7 @@ jobs:
           ref: ${{ steps.pins.outputs.frontend }}
           path: repositories/nebula-frontend
           fetch-depth: 0
-          token: ${{ secrets.NEBULA_RELEASE_READ_TOKEN }}
+          token: ${{ secrets.NUBOLS_RELEASE_READ_TOKEN }}
           persist-credentials: false
       - uses: actions/checkout@v4
         with:

@@ -41,10 +41,10 @@ def children(pid):
         descendants |= additional
     runtimes = []
     for child, (_parent, name, path) in processes.items():
-        if child not in descendants or name != 'nebula':
+        if child not in descendants or name != 'nubols':
             continue
         try:
-            # Startup also invokes a short-lived nebula --version probe.
+            # Startup also invokes a short-lived nubols --version probe.
             # Only the owned HTTP service has the runtime token and port.
             if b'--serve' in (path / 'cmdline').read_bytes().split(b'\0'):
                 runtimes.append(path)
@@ -140,7 +140,7 @@ class ModelFixture(BaseHTTPRequestHandler):
         self.send_header('Content-Type', 'text/event-stream' if streaming else 'application/json')
         self.end_headers()
         if streaming:
-            for delta, finish in (({'role': 'assistant', 'content': 'Nebula release fixture reply. [Open release fixture](https://nebula-release.invalid/fixture)'}, None), ({}, 'stop')):
+            for delta, finish in (({'role': 'assistant', 'content': 'Nubols release fixture reply. [Open release fixture](https://nubols-release.invalid/fixture)'}, None), ({}, 'stop')):
                 value = {'id': 'fixture-turn', 'object': 'chat.completion.chunk',
                          'choices': [{'index': 0, 'delta': delta, 'finish_reason': finish}]}
                 self.wfile.write(('data: ' + json.dumps(value) + '\n\n').encode())
@@ -148,7 +148,7 @@ class ModelFixture(BaseHTTPRequestHandler):
             self.wfile.write(b'data: [DONE]\n\n')
         else:
             self.wfile.write(json.dumps({'id': 'fixture-turn', 'object': 'chat.completion',
-                'choices': [{'index': 0, 'message': {'role': 'assistant', 'content': 'Nebula release fixture reply'},
+                'choices': [{'index': 0, 'message': {'role': 'assistant', 'content': 'Nubols release fixture reply'},
                              'finish_reason': 'stop'}]}).encode())
 
 
@@ -175,7 +175,7 @@ environment['XDG_CONFIG_HOME'] = str(home / ('config-' + args.variant))
 environment['XDG_DATA_HOME'] = str(home / ('data-' + args.variant))
 os.environ.update(environment)
 workspace = home / ('ReleaseWorkspace-' + args.variant)
-state = workspace / '.nebula'
+state = workspace / '.nubols'
 state.mkdir(parents=True, exist_ok=args.resume)
 model = ThreadingHTTPServer(('127.0.0.1', 0), ModelFixture)
 threading.Thread(target=model.serve_forever, daemon=True).start()
@@ -185,7 +185,7 @@ if not args.resume:
         'url': 'http://127.0.0.1:' + str(model.server_port) + '/v1/chat/completions', 'auto_summarize': False}))
 else:
     assert (state / 'config.json').is_file(), 'Transition lost runtime configuration'
-environment['NEBULA_DESKTOP_WORKSPACE'] = str(workspace)
+environment['NUBOLS_DESKTOP_WORKSPACE'] = str(workspace)
 with (home / 'desktop.log').open('w') as log:
     application = subprocess.Popen([args.application], env=environment, stdout=log, stderr=log)
     try:
@@ -202,13 +202,13 @@ with (home / 'desktop.log').open('w') as log:
         runtime = wait(owned_runtime, 'owned Agent process')
         runtime_path = (runtime / 'exe').resolve()
         if args.variant.startswith('portable'):
-            assert runtime_path == Path(args.application).resolve().parent / 'runtime/nebula', 'Portable Desktop used another installation runtime'
+            assert runtime_path == Path(args.application).resolve().parent / 'runtime/nubols', 'Portable Desktop used another installation runtime'
         if args.runtime_sha256:
             import hashlib
             assert hashlib.sha256((runtime / 'exe').read_bytes()).hexdigest() == args.runtime_sha256
         values = dict(part.split(b'=', 1) for part in (runtime / 'environ').read_bytes().split(b'\0') if b'=' in part)
-        token = values[b'NEBULA_HTTP_TOKEN'].decode()
-        port = values[b'NEBULA_HTTP_PORT'].decode()
+        token = values[b'NUBOLS_HTTP_TOKEN'].decode()
+        port = values[b'NUBOLS_HTTP_PORT'].decode()
         def request(bearer, path='/chats'):
             req = urllib.request.Request('http://127.0.0.1:' + port + path,
                                          headers={'Authorization': 'Bearer ' + bearer})
@@ -227,9 +227,9 @@ with (home / 'desktop.log').open('w') as log:
             chats = request(token)['chats']
             assert chats, 'Package transition lost saved conversations'
             from urllib.parse import quote
-            assert any('Nebula release fixture reply' in json.dumps(
+            assert any('Nubols release fixture reply' in json.dumps(
                 request(token, '/chat/' + quote(chat['name'], safe=''))) for chat in chats)
-            assert (workspace / 'terminal-probe.txt').read_text() == 'nebula-terminal'
+            assert (workspace / 'terminal-probe.txt').read_text() == 'nubols-terminal'
             checks.append('reopen-preserves-state')
         else:
             skip = wait(lambda: find('Skip setup'), 'rendered WebKit onboarding')
@@ -252,27 +252,27 @@ with (home / 'desktop.log').open('w') as log:
                 return None
             entry = wait(editor, 'chat text entry')
             entry.queryComponent().grabFocus()
-            type_text('Nebula release fixture prompt')
+            type_text('Nubols release fixture prompt')
             def composed_prompt():
                 try:
                     text = entry.queryText()
-                    return text.getText(0, text.characterCount) == 'Nebula release fixture prompt'
+                    return text.getText(0, text.characterCount) == 'Nubols release fixture prompt'
                 except Exception:
                     return False
             wait(composed_prompt, 'all virtual keyboard events reflected in the chat input')
             send = wait(lambda: find('Send message'), 'chat send control')
             activate(send)
-            wait(lambda: text_visible('Nebula release fixture reply'), 'streamed chat reply')
+            wait(lambda: text_visible('Nubols release fixture reply'), 'streamed chat reply')
             prompts = [message for item in ModelFixture.requests for message in item.get('messages', [])
                        if message.get('role') == 'user']
             (home / 'model-prompts.json').write_text(json.dumps(prompts, indent=2))
-            assert any('Nebula release fixture prompt' in json.dumps(item) for item in prompts), prompts
+            assert any('Nubols release fixture prompt' in json.dumps(item) for item in prompts), prompts
             checks.append('ui-chat')
             if args.native:
                 picked = home / 'release-file.txt'
                 picked.write_text('Native picker fixture\n')
                 activate(wait(lambda: find('Attach a file'), 'native attachment control'))
-                chooser = wait(lambda: find('Select files for Nebula'), 'native file chooser')
+                chooser = wait(lambda: find('Select files for Nubols'), 'native file chooser')
                 import pyatspi
                 wait(lambda: chooser.getState().contains(pyatspi.STATE_ACTIVE), 'focused native file chooser')
                 key('ctrl', 'l')
@@ -300,7 +300,7 @@ with (home / 'desktop.log').open('w') as log:
                 # Wayland does not guarantee keyboard focus after AT-SPI grabFocus.
                 # Invoke this chooser's Open action and verify the returned file.
                 activate(button)
-                wait(lambda: find('Select files for Nebula') is None, 'native chooser confirmed selection')
+                wait(lambda: find('Select files for Nubols') is None, 'native chooser confirmed selection')
                 wait(lambda: find('Remove release-file.txt'), 'selected native attachment')
                 checks.append('native-file-picker')
                 activate(find('Remove release-file.txt'))
@@ -335,7 +335,7 @@ Gtk.main()
                     # does not grant the destination Wayland keyboard focus.
                     key('alt', 'tab')
                     def desktop_active():
-                        return any(node.name == 'Nebula' and node.getRoleName() == 'frame' and
+                        return any(node.name == 'Nubols' and node.getRoleName() == 'frame' and
                                    node.getState().contains(pyatspi.STATE_ACTIVE) for node in nodes())
                     wait(desktop_active, 'Desktop keyboard focus after copying from another application')
                     entry = wait(editor, 'chat input for image paste')
@@ -367,15 +367,15 @@ Gtk.main()
                 applications.mkdir(parents=True, exist_ok=True)
                 capture = home / 'capture-link.py'
                 capture.write_text("import pathlib,sys; pathlib.Path('/home/tester/opened-url').write_text(sys.argv[1])\n")
-                (applications / 'nebula-release-fixture.desktop').write_text(
+                (applications / 'nubols-release-fixture.desktop').write_text(
                     '[Desktop Entry]\nType=Application\nName=Release link handler\n'
                     'Exec=python3 /home/tester/capture-link.py %u\n'
                     'MimeType=x-scheme-handler/https;\nNoDisplay=true\n')
-                subprocess.run(['xdg-mime', 'default', 'nebula-release-fixture.desktop',
+                subprocess.run(['xdg-mime', 'default', 'nubols-release-fixture.desktop',
                                 'x-scheme-handler/https'], env=environment, check=True)
                 activate(wait(lambda: find('Open release fixture'), 'external Markdown link'))
                 wait(lambda: (home / 'opened-url').is_file(), 'native external link handler')
-                assert (home / 'opened-url').read_text() == 'https://nebula-release.invalid/fixture'
+                assert (home / 'opened-url').read_text() == 'https://nubols-release.invalid/fixture'
                 checks.append('external-link')
             opener = find('Open workspace tools')
             if opener is not None:
@@ -384,9 +384,9 @@ Gtk.main()
             terminal = wait(lambda: find('Terminal input'), 'native PTY text input')
             terminal.queryComponent().grabFocus()
             marker = workspace / 'terminal-probe.txt'
-            command = 'printf nebula-terminal > ' + str(marker) + '\n'
+            command = 'printf nubols-terminal > ' + str(marker) + '\n'
             type_text(command)
-            wait(lambda: marker.is_file() and marker.read_text() == 'nebula-terminal', 'command through native PTY')
+            wait(lambda: marker.is_file() and marker.read_text() == 'nubols-terminal', 'command through native PTY')
             checks.append('terminal-pty')
             retained = request(token)['chats']
             assert retained, 'Completed UI conversation was not saved'
@@ -406,7 +406,7 @@ Gtk.main()
         else:
             assert environment['GDK_BACKEND'] == 'x11', 'Wayland requires the native close control'
             windows = subprocess.check_output(['wmctrl', '-l'], env=environment, text=True)
-            window = next(line.split()[0] for line in windows.splitlines() if 'Nebula' in line)
+            window = next(line.split()[0] for line in windows.splitlines() if 'Nubols' in line)
             subprocess.run(['wmctrl', '-ic', window], env=environment, check=True)
         application.wait(timeout=15)
         wait(lambda: not runtime.exists(), 'owned runtime cleanup', seconds=15)
@@ -417,13 +417,13 @@ Gtk.main()
             reopened = wait(lambda: next(iter(children(application.pid)), None), 'reopened owned runtime')
             assert reopened != runtime, 'Reopen reused a terminated runtime process'
             values = dict(part.split(b'=', 1) for part in (reopened / 'environ').read_bytes().split(b'\0') if b'=' in part)
-            token, port = values[b'NEBULA_HTTP_TOKEN'].decode(), values[b'NEBULA_HTTP_PORT'].decode()
+            token, port = values[b'NUBOLS_HTTP_TOKEN'].decode(), values[b'NUBOLS_HTTP_PORT'].decode()
             wait(lambda: request(token), 'reopened authenticated runtime readiness')
             from urllib.parse import quote
             retained_history = request(token, '/chat/' + quote(retained_name, safe=''))
-            assert 'Nebula release fixture reply' in json.dumps(retained_history)
+            assert 'Nubols release fixture reply' in json.dumps(retained_history)
             wait(lambda: find('New Session'), 'reopened rendered workspace')
-            assert marker.read_text() == 'nebula-terminal'
+            assert marker.read_text() == 'nubols-terminal'
             activate(wait(lambda: find('Close window'), 'reopened window close control'))
             application.wait(timeout=15)
             wait(lambda: not reopened.exists(), 'reopened owned runtime cleanup', seconds=15)

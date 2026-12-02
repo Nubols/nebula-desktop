@@ -4,7 +4,7 @@ param(
     [string]$Distro = 'Ubuntu',
     [string]$DesktopRepo = '/home/jorge/nebula-tauri',
     [string]$AgentRepo = '/home/jorge/nebula-agent',
-    [string]$OutputDirectory = "$env:USERPROFILE\Downloads\Nebula",
+    [string]$OutputDirectory = "$env:USERPROFILE\Downloads\Nubols",
     [string]$CargoCache = "$env:LOCALAPPDATA\NebulaBuildCache\target",
     # Kept between builds so node_modules and Cargo's incremental state survive.
     [string]$StageDirectory = "$env:LOCALAPPDATA\NebulaBuildCache\stage",
@@ -20,10 +20,10 @@ $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.e
 $visualStudio = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 if (!$visualStudio) { throw 'Visual Studio x64 C++ tools are required.' }
 if (!$SkipRuntimeBuild) {
-    & wsl.exe -d $Distro -- make -C $AgentRepo -j2 nebula
+    & wsl.exe -d $Distro -- make -C $AgentRepo -j2 nubols
     if ($LASTEXITCODE -ne 0) { throw 'Agent build failed.' }
 }
-# Nebula's own WSL image (imported by the app on first launch and after updates).
+# Nubols' own WSL image (imported by the app on first launch and after updates).
 if (!$SkipWslImage) {
     & wsl.exe -d $Distro -- sh "$DesktopRepo/scripts/build-wsl-image.sh"
     if ($LASTEXITCODE -ne 0) { throw 'WSL image build failed (Docker is required in the build distro).' }
@@ -37,7 +37,7 @@ if ([IO.Path]::GetFileName($stage) -ne 'stage') { throw 'StageDirectory must be 
 if ($Clean -and (Test-Path -LiteralPath $stage)) { Remove-Item -LiteralPath $stage -Recurse -Force }
 $source = Join-Path $stage 'nebula-tauri'
 $unc = "\\wsl.localhost\$Distro" + $DesktopRepo.Replace('/', '\')
-$keys = @('NEBULA_BUILD_SOURCE', 'NEBULA_BUN', 'NEBULA_VCVARS', 'CARGO_TARGET_DIR', 'CARGO_BUILD_JOBS')
+$keys = @('NUBOLS_BUILD_SOURCE', 'NUBOLS_BUN', 'NUBOLS_VCVARS', 'CARGO_TARGET_DIR', 'CARGO_BUILD_JOBS')
 $saved = @{}
 foreach ($key in $keys) { $saved[$key] = [Environment]::GetEnvironmentVariable($key, 'Process') }
 try {
@@ -68,14 +68,14 @@ try {
             if ($skip -notcontains [IO.Path]::GetFileName($child)) { $pending.Push($child) }
         }
         foreach ($file in @([IO.Directory]::GetFiles($directory))) {
-            if (!$wanted.Contains($file) -and $file -notmatch '\\release\\wsl\\nebula-rootfs\.') { Remove-Item -LiteralPath $file -Force }
+            if (!$wanted.Contains($file) -and $file -notmatch '\\release\\wsl\\nubols-rootfs\.') { Remove-Item -LiteralPath $file -Force }
         }
     }
     Write-Output "Staged $copied changed file(s) in $source"
     # The built image is git-ignored, so copy it into the staged source explicitly.
     $wslStage = Join-Path $source 'release\wsl'
     New-Item -ItemType Directory -Path $wslStage -Force | Out-Null
-    foreach ($name in @('nebula-rootfs.tar.gz', 'nebula-rootfs.version')) {
+    foreach ($name in @('nubols-rootfs.tar.gz', 'nubols-rootfs.version')) {
         $built = Join-Path $unc ('release\wsl\' + $name)
         if (!(Test-Path -LiteralPath $built -PathType Leaf)) { throw "Missing WSL image file: $name (run without -SkipWslImage)" }
         $target = Join-Path $wslStage $name
@@ -87,9 +87,9 @@ try {
     }
     $agentStage = Join-Path $stage 'nebula-agent'
     New-Item -ItemType Directory -Path $agentStage -Force | Out-Null
-    $agentBinary = "\\wsl.localhost\$Distro" + $AgentRepo.Replace('/', '\') + '\nebula'
-    Copy-Item -LiteralPath $agentBinary -Destination (Join-Path $agentStage 'nebula')
-    $runtimeMetadata = & wsl.exe -d $Distro -- "$AgentRepo/nebula" --version
+    $agentBinary = "\\wsl.localhost\$Distro" + $AgentRepo.Replace('/', '\') + '\nubols'
+    Copy-Item -LiteralPath $agentBinary -Destination (Join-Path $agentStage 'nubols')
+    $runtimeMetadata = & wsl.exe -d $Distro -- "$AgentRepo/nubols" --version
     if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect bundled runtime metadata.' }
     [IO.File]::WriteAllText((Join-Path $agentStage 'runtime-version.json'), ($runtimeMetadata -join "`n"), [Text.UTF8Encoding]::new($false))
     # Preserve the pinned Agent's license and dependency notices on Windows too.
@@ -115,22 +115,22 @@ try {
     $version = $config.version
     $output = Join-Path ([IO.Path]::GetFullPath($OutputDirectory)) ($version + '-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
     New-Item -ItemType Directory -Path $output | Out-Null
-    $env:NEBULA_BUILD_SOURCE = $source
-    $env:NEBULA_BUN = $bun
-    $env:NEBULA_VCVARS = Join-Path $visualStudio 'VC\Auxiliary\Build\vcvars64.bat'
+    $env:NUBOLS_BUILD_SOURCE = $source
+    $env:NUBOLS_BUN = $bun
+    $env:NUBOLS_VCVARS = Join-Path $visualStudio 'VC\Auxiliary\Build\vcvars64.bat'
     $env:CARGO_TARGET_DIR = [IO.Path]::GetFullPath($CargoCache)
     $env:CARGO_BUILD_JOBS = [string][Math]::Max(1, $Jobs)
     $buildScript = Join-Path $stage 'build.cmd'
     @'
 @echo off
-call "%NEBULA_VCVARS%" >nul
+call "%NUBOLS_VCVARS%" >nul
 if errorlevel 1 exit /b 1
-pushd "%NEBULA_BUILD_SOURCE%"
-call "%NEBULA_BUN%" install --frozen-lockfile
+pushd "%NUBOLS_BUILD_SOURCE%"
+call "%NUBOLS_BUN%" install --frozen-lockfile
 if errorlevel 1 exit /b 2
-call "%NEBULA_BUN%" scripts/verify-release.ts ../nebula-agent/runtime-version.json ../nebula-agent/nebula
+call "%NUBOLS_BUN%" scripts/verify-release.ts ../nebula-agent/runtime-version.json ../nebula-agent/nubols
 if errorlevel 1 exit /b 4
-call "%NEBULA_BUN%" run desktop:build
+call "%NUBOLS_BUN%" run desktop:build
 if errorlevel 1 exit /b 3
 popd
 '@ | Set-Content -LiteralPath $buildScript -Encoding ASCII
@@ -142,18 +142,18 @@ popd
         Where-Object { $_.LastWriteTime -ge $started.AddSeconds(-2) } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (!$installer) { throw 'No fresh NSIS installer was produced.' }
     Copy-Item -LiteralPath $installer.FullName -Destination $output
-    $portable = Join-Path $output 'Nebula-portable'
+    $portable = Join-Path $output 'Nubols-portable'
     New-Item -ItemType Directory -Path (Join-Path $portable 'runtime') -Force | Out-Null
-    Copy-Item -LiteralPath (Join-Path $release 'nebula-desktop.exe') -Destination (Join-Path $portable 'Nebula.exe')
-    Copy-Item -LiteralPath (Join-Path $agentStage 'nebula') -Destination (Join-Path $portable 'runtime\nebula')
+    Copy-Item -LiteralPath (Join-Path $release 'nebula-desktop.exe') -Destination (Join-Path $portable 'Nubols.exe')
+    Copy-Item -LiteralPath (Join-Path $agentStage 'nubols') -Destination (Join-Path $portable 'runtime\nubols')
     New-Item -ItemType Directory -Path (Join-Path $portable 'runtime\notices') -Force | Out-Null
     Copy-Item -LiteralPath $notices -Destination (Join-Path $portable 'runtime\notices\nebula-agent') -Recurse
-    $agentVersion = & wsl.exe -d $Distro -- "$AgentRepo/nebula" --version
+    $agentVersion = & wsl.exe -d $Distro -- "$AgentRepo/nubols" --version
     if ($LASTEXITCODE -ne 0) { throw 'Cannot record bundled runtime version.' }
     $agentVersion | Set-Content -LiteralPath (Join-Path $portable 'runtime-version.json') -Encoding UTF8
-    'Requires Windows x64, WebView2, and WSL Ubuntu with Linux runtime dependencies. Run Nebula.exe; all releases share %USERPROFILE%\NebulaWorkspace. Provider credentials and chats persist in its .nebula folder.' |
+    'Requires Windows x64, WebView2, and WSL Ubuntu with Linux runtime dependencies. Run Nubols.exe; all releases share %USERPROFILE%\NebulaWorkspace. Provider credentials and chats persist in its .nubols folder.' |
         Set-Content -LiteralPath (Join-Path $portable 'README.txt') -Encoding UTF8
-    Compress-Archive -LiteralPath $portable -DestinationPath (Join-Path $output "Nebula-$version-windows-x64-portable.zip")
+    Compress-Archive -LiteralPath $portable -DestinationPath (Join-Path $output "Nubols-$version-windows-x64-portable.zip")
     Get-ChildItem -LiteralPath $output -File | ForEach-Object {
         $hash = Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256
         "$($hash.Hash.ToLowerInvariant())  $($_.Name)"

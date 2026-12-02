@@ -1,6 +1,6 @@
-# Nebula Desktop
+# Nubols Desktop
 
-A desktop window for [Nebula Agent](https://github.com/Nubols/nebula-agent):
+A desktop window for [Nubols Agent](https://github.com/Nubols/nebula-agent):
 conversations, files, terminals, agent settings and usage in one place.
 Your workspace stays on your machine. Provider credentials are managed by the Agent.
 
@@ -8,7 +8,7 @@ Your workspace stays on your machine. Provider credentials are managed by the Ag
 
 Download v0.2.0 from [GitHub Releases](https://github.com/Nubols/nebula-desktop/releases/latest).
 
-- **Windows x64:** run the installer. Nebula runs its Agent in WSL 2.
+- **Windows x64:** run the installer. Nubols runs its Agent in WSL 2.
 - **Linux x86_64:** use the AppImage or Debian package.
 - **macOS:** experimental source builds only; no qualified download yet.
 
@@ -22,7 +22,7 @@ Build the Agent in a sibling `nebula-agent` checkout, then run on Linux:
 
 ```sh
 bun install --frozen-lockfile
-NEBULA_DESKTOP_RUNTIME="$(realpath ../nebula-agent/nebula)" bun run desktop:dev
+NUBOLS_DESKTOP_RUNTIME="$(realpath ../nebula-agent/nubols)" bun run desktop:dev
 ```
 
 See [local development](docs/local-development.md) for the Windows build,
@@ -35,7 +35,7 @@ workspace locations and shared UI development.
 - [Windows installer checks](docs/windows-release.md)
 - [Updates and rollback](docs/desktop-updates.md)
 
-The interface comes from [Nebula UI](https://github.com/Nubols/nebula-frontend).
+The interface comes from [Nubols UI](https://github.com/Nubols/nebula-frontend).
 This repository owns the native window, local runtime, terminals and installers.
 
 ## License

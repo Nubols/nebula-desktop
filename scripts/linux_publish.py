@@ -42,7 +42,7 @@ def describe(candidate):
             files[target] = {'source': str(source.relative_to(candidate)),
                              'sha256': release.digest(source)}
         agent_root = 'releases/agent/v' + versions['agent'] + '/'
-        for name in ('nebula-linux-x86_64.tar.gz', 'SHA256SUMS'):
+        for name in ('nubols-linux-x86_64.tar.gz', 'SHA256SUMS'):
             add(agent / ('v' + versions['agent']) / name, agent_root + name)
         add(candidate / 'sources/nebula-agent/scripts/install.sh', 'install.sh')
         desktop_root = 'releases/desktop/v' + versions['desktop'] + '/'

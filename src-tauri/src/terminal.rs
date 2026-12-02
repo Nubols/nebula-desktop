@@ -55,7 +55,7 @@ fn start(app: tauri::AppHandle, workspace: String, cols: u16, rows: u16, output:
         command.args(["--distribution", &super::wsl_setup::active_distro()]);
         if let Some(user) = super::wsl_setup::active_user() { command.args(["--user", &user]); }
         command.args(["--cd", &workspace, "--exec", "env", "TERM=xterm-256color", "bash", "-c",
-            "if test -n \"$1\"; then export NEBULA_CLAUDE_CODE=\"$1\"; export PATH=\"$(dirname -- \"$1\"):$PATH\"; else unset NEBULA_CLAUDE_CODE; export PATH=\"$HOME/.local/bin:$PATH\"; fi; exec bash -i", "nebula-terminal", &claude]);
+            "if test -n \"$1\"; then export NUBOLS_CLAUDE_CODE=\"$1\"; export PATH=\"$(dirname -- \"$1\"):$PATH\"; else unset NUBOLS_CLAUDE_CODE; export PATH=\"$HOME/.local/bin:$PATH\"; fi; exec bash -i", "nubols-terminal", &claude]);
         command
     };
     #[cfg(not(windows))]

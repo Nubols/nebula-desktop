@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:ui": "NEBULA_UI_SOURCE=../nebula-frontend vite",
+    "dev:ui": "NUBOLS_UI_SOURCE=../nebula-frontend vite",
     "build": "tsc -b && vite build",
     "desktop:dev": "tauri dev",
-    "desktop:dev:ui": "NEBULA_UI_SOURCE=../nebula-frontend tauri dev",
+    "desktop:dev:ui": "NUBOLS_UI_SOURCE=../nebula-frontend tauri dev",
     "desktop:build": "tauri build",
     "desktop:web:dev": "vite --mode desktop",
     "desktop:web:build": "tsc -b && vite build --mode desktop",

@@ -1,6 +1,6 @@
 # Desktop releases and automatic updates
 
-Nebula Desktop updates itself. It uses Tauri's update format and signing
+Nubols Desktop updates itself. It uses Tauri's update format and signing
 (`tauri signer`, `latest.json`) but not Tauri's updater plugin: the app
 downloads with the system `curl` and checks signatures with `minisign-verify`,
 so updates add one small crate instead of an HTTP and TLS stack
@@ -15,7 +15,7 @@ small notice offers **Update and restart**. Nothing downloads until the person
 chooses it. The app then downloads the installer for its platform, checks its
 signature against the public key compiled into the app, stops the runtime and
 terminals, installs it and restarts. Chats, sign-ins and settings live in the
-workspace's `.nebula` folder and are kept. Dismissing the notice hides that
+workspace's `.nubols` folder and are kept. Dismissing the notice hides that
 version until a newer one appears.
 
 | Install | Updates |
@@ -33,16 +33,16 @@ an installed app accepts updates only from the key it was built with, so losing
 it means users must reinstall by hand once.
 
 ```sh
-bunx tauri signer generate -w ~/.tauri/nebula-updater.key
+bunx tauri signer generate -w ~/.tauri/nubols-updater.key
 ```
 
 Then in this repository's GitHub settings:
 
-- secret `TAURI_SIGNING_PRIVATE_KEY`: the contents of `~/.tauri/nebula-updater.key`,
+- secret `TAURI_SIGNING_PRIVATE_KEY`: the contents of `~/.tauri/nubols-updater.key`,
 - secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: its password, if you set one,
-- variable `NEBULA_UPDATER_PUBKEY`: the contents of `~/.tauri/nebula-updater.key.pub`
+- variable `NUBOLS_UPDATER_PUBKEY`: the contents of `~/.tauri/nubols-updater.key.pub`
   (the workflow writes it into the app's config with `scripts/updater_manifest.py build-config`),
-- secret `NEBULA_RELEASE_READ_TOKEN`: only while `nebula-agent` is private, a
+- secret `NUBOLS_RELEASE_READ_TOKEN`: only while `nebula-agent` is private, a
   token that can read its releases.
 
 ## Make a release
@@ -82,7 +82,7 @@ operating-system code signing, which this pipeline does not do yet:
 - **Windows** shows a SmartScreen warning for the unsigned installer on first
   install ("More info", then "Run anyway"). Updates install without it. A code
   signing certificate removes the warning.
-- **macOS** blocks unsigned apps: users must allow Nebula in System Settings →
+- **macOS** blocks unsigned apps: users must allow Nubols in System Settings →
   Privacy & Security. Signing and notarization need an Apple Developer account.
 
 ## Test an update locally
@@ -93,12 +93,12 @@ over loopback HTTP, and point the older app at it:
 ```sh
 bunx tauri signer generate -w /tmp/test-updater.key --ci -p ''
 export TAURI_SIGNING_PRIVATE_KEY="$(cat /tmp/test-updater.key)" TAURI_SIGNING_PRIVATE_KEY_PASSWORD=''
-export NEBULA_UPDATER_PUBKEY="$(cat /tmp/test-updater.key.pub)"
+export NUBOLS_UPDATER_PUBKEY="$(cat /tmp/test-updater.key.pub)"
 python3 scripts/updater_manifest.py build-config --insecure-transport > /tmp/updater.json
 bunx tauri build --bundles appimage --config src-tauri/tauri.linux.conf.json --config /tmp/updater.json
 # raise the version, build again, then write latest.json for the newer build:
 python3 scripts/updater_manifest.py --directory <bundles> --version 0.2.1 --base-url http://127.0.0.1:8765 --output <bundles>/latest.json
-NEBULA_UPDATE_ENDPOINT=http://127.0.0.1:8765/latest.json ./Nebula_0.2.0_amd64.AppImage
+NUBOLS_UPDATE_ENDPOINT=http://127.0.0.1:8765/latest.json ./Nebula_0.2.0_amd64.AppImage
 ```
 
 `dangerousInsecureTransportProtocol` is only for this test: release builds

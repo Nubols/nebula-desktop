@@ -11,7 +11,7 @@ ENV PATH=/opt/rust/bin:$PATH CARGO_BUILD_JOBS=2 RUSTFLAGS="-C target-cpu=x86-64"
 ENV LDAI_RUNTIME_FILE=/root/.cache/tauri/runtime-x86_64
 WORKDIR /workspace/nebula-tauri
 COPY . .
-COPY --from=runtime /nebula /workspace/nebula-agent/nebula
+COPY --from=runtime /nubols /workspace/nebula-agent/nubols
 COPY --from=runtime /manifest.json /workspace/nebula-agent/manifest.json
 COPY --from=runtime /notices/ /workspace/nebula-agent/notices/
 RUN python3 tests/compatibility/runtime_notice_config.py
@@ -23,8 +23,8 @@ RUN --mount=type=cache,target=/root/.cargo/registry \
     rm -rf src-tauri/target/release/bundle && \
     bun x --no-install tauri build --config src-tauri/tauri.linux.conf.json --ci -- --locked && \
     python3 tests/compatibility/preserve_appimage_runtime.py && \
-    mkdir -p /out/runtime && cp src-tauri/target/release/nebula-desktop /out/Nebula && \
-    cp /workspace/nebula-agent/nebula /out/runtime/nebula && \
+    mkdir -p /out/runtime && cp src-tauri/target/release/nebula-desktop /out/Nubols && \
+    cp /workspace/nebula-agent/nubols /out/runtime/nubols && \
     mkdir -p /out/runtime/notices && cp -r /workspace/nebula-agent/notices /out/runtime/notices/nebula-agent && \
     cp src-tauri/target/release/bundle/deb/*.deb /out/ && \
     cp src-tauri/target/release/bundle/appimage/*.AppImage /out/ && \

@@ -43,10 +43,10 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && \\
     apt-get install -y --no-install-recommends /tmp/candidate.deb && \\
     ldd /usr/bin/nebula-desktop > /tmp/desktop-libraries && \\
     ! grep -q 'not found' /tmp/desktop-libraries
-RUN useradd --create-home nebula-test
-USER nebula-test
-ENV HOME=/home/nebula-test
-RUN /usr/lib/Nebula/runtime/nebula --version
+RUN useradd --create-home nubols-test
+USER nubols-test
+ENV HOME=/home/nubols-test
+RUN /usr/lib/Nubols/runtime/nubols --version
 FROM scratch AS evidence
 COPY --from=0 /tmp/desktop-libraries /desktop-libraries.txt
 COPY --from=0 /var/lib/dpkg/status /packages.txt

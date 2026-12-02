@@ -28,5 +28,5 @@ __pycache__/
 *:Zone.Identifier
 
 # Built by scripts/build-wsl-image.sh
-release/wsl/nebula-rootfs.tar.gz
-release/wsl/nebula-rootfs.version
+release/wsl/nubols-rootfs.tar.gz
+release/wsl/nubols-rootfs.version

@@ -17,7 +17,7 @@ pub struct NativeRuntime {
 impl NativeRuntime {
     pub fn start(binary: &Path, workspace: &Path, token: &str) -> Result<Self, String> {
         let port = choose_port(7777)?;
-        let state = workspace.join(".nebula");
+        let state = workspace.join(".nubols");
         std::fs::create_dir_all(&state)
             .map_err(|error| format!("cannot create runtime state: {error}"))?;
         let log_path = state.join("desktop-runtime.log");
@@ -32,12 +32,12 @@ impl NativeRuntime {
             .map_err(|error| format!("cannot open runtime log: {error}"))?;
         let child = Command::new(binary)
             .args(["--serve", "--workspace"]).arg(workspace)
-            .arg("--nebula-dir").arg(&state)
+            .arg("--nubols-dir").arg(&state)
             .current_dir(workspace)
-            .env("NEBULA_HTTP_PORT", port.to_string())
-            .env("NEBULA_HTTP_BIND", "127.0.0.1")
-            .env("NEBULA_HTTP_TOKEN", token)
-            .env("NEBULA_HTTP_ALLOWED_ORIGINS", "tauri://localhost,http://tauri.localhost,https://tauri.localhost,http://127.0.0.1:5173")
+            .env("NUBOLS_HTTP_PORT", port.to_string())
+            .env("NUBOLS_HTTP_BIND", "127.0.0.1")
+            .env("NUBOLS_HTTP_TOKEN", token)
+            .env("NUBOLS_HTTP_ALLOWED_ORIGINS", "tauri://localhost,http://tauri.localhost,https://tauri.localhost,http://127.0.0.1:5173")
             .stdin(Stdio::null()).stdout(log).stderr(stderr)
             .process_group(0).spawn()
             .map_err(|error| format!("cannot start bundled runtime: {error}"))?;
@@ -54,7 +54,7 @@ impl NativeRuntime {
                 .map_err(|error| error.to_string())?
             {
                 return Err(format!(
-                    "Nebula exited before its API was ready ({status}); see {}",
+                    "Nubols exited before its API was ready ({status}); see {}",
                     log_path.display()
                 ));
             }
@@ -64,7 +64,7 @@ impl NativeRuntime {
             thread::sleep(Duration::from_millis(100));
         }
         Err(format!(
-            "Nebula did not become ready within 10 seconds; see {}",
+            "Nubols did not become ready within 10 seconds; see {}",
             log_path.display()
         ))
     }
@@ -106,8 +106,8 @@ mod tests {
     #[test]
     #[ignore = "requires a bundled runtime"]
     fn bundled_runtime_starts_authenticates_and_stops() {
-        let binary = std::env::var("NEBULA_DESKTOP_TEST_RUNTIME")
-            .expect("set NEBULA_DESKTOP_TEST_RUNTIME to the bundled agent path");
+        let binary = std::env::var("NUBOLS_DESKTOP_TEST_RUNTIME")
+            .expect("set NUBOLS_DESKTOP_TEST_RUNTIME to the bundled agent path");
         let workspace =
             std::env::temp_dir().join(format!("nebula-desktop-smoke-{}", std::process::id()));
         std::fs::create_dir_all(&workspace).unwrap();

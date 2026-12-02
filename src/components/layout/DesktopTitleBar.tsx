@@ -21,13 +21,13 @@ export function DesktopTitleBar({ chrome = 'controls-right', workspaceTools, dra
       try {
         const value = await window.isMaximized()
         if (!disposed) setMaximized(value)
-      } catch (error) { console.error('[nebula] window state failed', error) }
+      } catch (error) { console.error('[nubols] window state failed', error) }
     }
     void update()
     void window.onResized(() => { void update() }).then(stop => {
       if (disposed) stop()
       else unlisten = stop
-    }).catch(error => console.error('[nebula] window resize listener failed', error))
+    }).catch(error => console.error('[nubols] window resize listener failed', error))
     return () => { disposed = true; unlisten?.() }
   }, [])
 

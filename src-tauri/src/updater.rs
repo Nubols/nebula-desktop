@@ -8,7 +8,7 @@
 //! config (`plugins.updater.pubkey`, which the bundler also signs against).
 //! Nothing is stopped or replaced until the signature checks out.
 //!
-//! Builds whose config has no key never check. `NEBULA_UPDATE_ENDPOINT`
+//! Builds whose config has no key never check. `NUBOLS_UPDATE_ENDPOINT`
 //! replaces the feed URL; plain HTTP is refused unless the build's config sets
 //! `plugins.updater.dangerousInsecureTransportProtocol` (local tests only).
 
@@ -60,7 +60,7 @@ pub fn unsupported_reason(has_key: bool, executable: &Path, appimage: bool) -> O
     }
     if cfg!(target_os = "linux") && !appimage {
         return Some(if executable.starts_with("/usr") {
-            "Nebula was installed from a package. Install the new .deb to update."
+            "Nubols was installed from a package. Install the new .deb to update."
         } else {
             "Only the AppImage updates itself."
         });
@@ -69,7 +69,7 @@ pub fn unsupported_reason(has_key: bool, executable: &Path, appimage: bool) -> O
 }
 
 pub fn endpoint() -> String {
-    std::env::var("NEBULA_UPDATE_ENDPOINT")
+    std::env::var("NUBOLS_UPDATE_ENDPOINT")
         .ok()
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty())
@@ -238,14 +238,14 @@ fn install(app: tauri::AppHandle) -> Result<(), String> {
     if let Some(reason) = status(&app, &settings).unsupported {
         return Err(reason);
     }
-    let offer = check(&app, &settings)?.ok_or("Nebula is already up to date.")?;
+    let offer = check(&app, &settings)?.ok_or("Nubols is already up to date.")?;
     // Linux replaces the AppImage by renaming, so download next to it.
     let directory = match appimage() {
         Some(path) => path.parent().map(Path::to_path_buf).unwrap_or_else(std::env::temp_dir),
         None => std::env::temp_dir(),
     };
     let name = offer.download.url.rsplit('/').next().unwrap_or("update").replace(|c: char| !c.is_ascii_alphanumeric() && c != '.' && c != '_' && c != '-', "_");
-    let file = directory.join(format!(".nebula-update-{}-{name}", std::process::id()));
+    let file = directory.join(format!(".nubols-update-{}-{name}", std::process::id()));
     let result = download_and_install(&app, &settings, &offer, &file);
     let _ = std::fs::remove_file(&file); // reached only when the update failed
     result
@@ -258,7 +258,7 @@ fn download_and_install(app: &tauri::AppHandle, settings: &Settings, offer: &Off
     // Nothing is stopped until the download is complete and its signature checks out.
     app.state::<crate::terminal::Terminals>().stop();
     app.state::<crate::RuntimeState>().stop();
-    replace_app(file).map_err(|error| format!("Could not install the update: {error}. Restart Nebula."))?;
+    replace_app(file).map_err(|error| format!("Could not install the update: {error}. Restart Nubols."))?;
     app.restart();
 }
 
@@ -297,11 +297,11 @@ fn replace_app(new_appimage: &Path) -> Result<(), String> {
 
 #[cfg(target_os = "macos")]
 fn replace_app(archive: &Path) -> Result<(), String> {
-    // .../Nebula.app/Contents/MacOS/nebula-desktop -> .../Nebula.app
+    // .../Nubols.app/Contents/MacOS/nebula-desktop -> .../Nubols.app
     let executable = std::env::current_exe().map_err(|error| error.to_string())?;
     let bundle = executable.ancestors().nth(3).ok_or("cannot find the app bundle")?.to_path_buf();
     let parent = bundle.parent().ok_or("cannot find the app folder")?;
-    let staging = parent.join(format!(".nebula-update-{}", std::process::id()));
+    let staging = parent.join(format!(".nubols-update-{}", std::process::id()));
     std::fs::create_dir_all(&staging).map_err(|error| error.to_string())?;
     let result = (|| {
         let unpacked = Command::new("tar").arg("-xzf").arg(archive).arg("-C").arg(&staging).status();
@@ -315,7 +315,7 @@ fn replace_app(archive: &Path) -> Result<(), String> {
             .find(|path| path.extension().is_some_and(|ext| ext == "app"))
             .ok_or("the update has no app")?;
         let old_app = staging.join("previous.app");
-        std::fs::rename(&bundle, &old_app).map_err(|error| format!("{error}; move Nebula to a folder you can write to"))?;
+        std::fs::rename(&bundle, &old_app).map_err(|error| format!("{error}; move Nubols to a folder you can write to"))?;
         if let Err(error) = std::fs::rename(&new_app, &bundle) {
             let _ = std::fs::rename(&old_app, &bundle);
             return Err(error.to_string());
@@ -375,21 +375,21 @@ mod tests {
     #[test]
     fn needs_a_key_and_leaves_packages_alone() {
         assert_eq!(
-            unsupported_reason(false, Path::new("/opt/Nebula"), true),
+            unsupported_reason(false, Path::new("/opt/Nubols"), true),
             Some("This build was made without automatic updates.")
         );
         if cfg!(target_os = "linux") {
-            assert_eq!(unsupported_reason(true, Path::new("/home/me/Nebula.AppImage"), true), None);
+            assert_eq!(unsupported_reason(true, Path::new("/home/me/Nubols.AppImage"), true), None);
             assert!(unsupported_reason(true, Path::new("/usr/bin/nebula-desktop"), false).unwrap().contains(".deb"));
         }
     }
 
     #[test]
     fn uses_the_default_feed_unless_overridden() {
-        std::env::remove_var("NEBULA_UPDATE_ENDPOINT");
+        std::env::remove_var("NUBOLS_UPDATE_ENDPOINT");
         assert_eq!(endpoint(), DEFAULT_ENDPOINT);
-        std::env::set_var("NEBULA_UPDATE_ENDPOINT", " https://staging.example/latest.json ");
+        std::env::set_var("NUBOLS_UPDATE_ENDPOINT", " https://staging.example/latest.json ");
         assert_eq!(endpoint(), "https://staging.example/latest.json");
-        std::env::remove_var("NEBULA_UPDATE_ENDPOINT");
+        std::env::remove_var("NUBOLS_UPDATE_ENDPOINT");
     }
 }

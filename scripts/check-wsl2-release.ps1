@@ -48,8 +48,8 @@ if ($report.status -ne 'qualified-not-published') { throw 'The Linux candidate m
 $manifest = Invoke-Wsl ($base + @('cat', "$Candidate/manifest.json")) | ConvertFrom-Json
 $release = $report.stages.'agent-build'.data.release
 if ($release -notmatch '^work/agent-build/attempt-\d+/release$') { throw 'Invalid Agent artifact path.' }
-$agentHash = $report.artifacts.agent.nebula
-$archiveHash = $report.artifacts.agent.'nebula-linux-x86_64.tar.gz'
+$agentHash = $report.artifacts.agent.nubols
+$archiveHash = $report.artifacts.agent.'nubols-linux-x86_64.tar.gz'
 $version = Invoke-Wsl ($base + @('cat', "$Candidate/$release/latest.txt"))
 if ($version -notmatch '^v?\d+\.\d+\.\d+([-+][a-zA-Z0-9.-]+)?$') { throw 'Invalid Agent version.' }
 $version = $version.TrimStart('v')
@@ -136,15 +136,15 @@ foreach ($target in $Ubuntu | Select-Object -Unique) {
             $dependencies = @('bash', 'curl', 'git', 'tar', 'util-linux', 'passwd', 'ca-certificates', 'libstdc++6', 'python3')
             $libraries = if ($target -eq '22.04') { @('libcurl4', 'libssl3') } else { @('libcurl4t64', 'libssl3t64') }
             $null = Invoke-Wsl ($guest + @('env', 'DEBIAN_FRONTEND=noninteractive', 'apt-get', 'install', '-y', '--no-install-recommends') + $dependencies + $libraries)
-            $null = Invoke-Wsl ($guest + @('/usr/sbin/useradd', '--create-home', 'nebula-test'))
-            $homePath = '/home/nebula-test'
+            $null = Invoke-Wsl ($guest + @('/usr/sbin/useradd', '--create-home', 'nubols-test'))
+            $homePath = '/home/nubols-test'
             $null = Invoke-Wsl ($guest + @('mkdir', "$homePath/source", "$homePath/release"))
             $null = Invoke-Wsl ($guest + @('tar', '-xf', "$mount/source.tar", '-C', "$homePath/source"))
             $null = Invoke-Wsl ($guest + @('tar', '-xf', "$mount/release.tar", '-C', "$homePath/release"))
-            $transferredHash = Invoke-Wsl ($guest + @('sha256sum', "$homePath/release/v$version/nebula-linux-x86_64.tar.gz"))
+            $transferredHash = Invoke-Wsl ($guest + @('sha256sum', "$homePath/release/v$version/nubols-linux-x86_64.tar.gz"))
             if (($transferredHash -split '\s+')[0] -ne $archiveHash) { throw 'The WSL release archive checksum does not match.' }
-            $null = Invoke-Wsl ($guest + @('chown', '-R', 'nebula-test:nebula-test', $homePath))
-            $fixture = @('-d', $distro, '-u', 'nebula-test', '--cd', $homePath, '--exec',
+            $null = Invoke-Wsl ($guest + @('chown', '-R', 'nubols-test:nubols-test', $homePath))
+            $fixture = @('-d', $distro, '-u', 'nubols-test', '--cd', $homePath, '--exec',
                 'python3', "$homePath/source/tests/compatibility/install_test.py", '--release', "$homePath/release")
             $null = Invoke-Wsl ($fixture + @('--output', "$homePath/fresh-install.json"))
             $fresh = Invoke-Wsl ($guest + @('cat', "$homePath/fresh-install.json")) | ConvertFrom-Json

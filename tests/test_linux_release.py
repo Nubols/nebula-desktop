@@ -20,7 +20,7 @@ IMAGE = 'fixture:1@sha256:' + 'b' * 64
 
 class ReleaseTest(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix='nebula-release-test-')
+        self.temporary = tempfile.TemporaryDirectory(prefix='nubols-release-test-')
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         self.repositories = self.root / 'repositories'

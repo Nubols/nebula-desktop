@@ -27,10 +27,10 @@ def sha(path):
 def portable_archive(artifact, version):
     metadata = artifact / 'runtime-version.json'
     metadata.write_text(json.dumps(version, indent=2) + '\n')
-    archive = artifact / 'Nebula-portable-linux-x86_64.tar.gz'
+    archive = artifact / 'Nubols-portable-linux-x86_64.tar.gz'
     with tarfile.open(archive, 'w:gz') as tar:
-        for name in ('Nebula', 'runtime', 'runtime-version.json'):
-            tar.add(artifact / name, arcname='Nebula-portable/' + name)
+        for name in ('Nubols', 'runtime', 'runtime-version.json'):
+            tar.add(artifact / name, arcname='Nubols-portable/' + name)
     assets = sorted([*artifact.glob('*.deb'), *artifact.glob('*.AppImage'), archive])
     (artifact / 'SHA256SUMS').write_text(''.join(sha(path) + '  ' + path.name + '\n' for path in assets))
 
@@ -63,9 +63,9 @@ def main():
     evidence_path = args.qualification or args.agent_release
     qualification = read_agent_evidence(evidence_path, qualified=bool(args.qualification))
     assert not manifest['version']['build']['dirty']
-    assert sha(agent / 'nebula') == manifest['sha256'] == qualification['artifact_sha256']
+    assert sha(agent / 'nubols') == manifest['sha256'] == qualification['artifact_sha256']
     assert manifest['version']['build']['revision'] == qualification['source_revision']
-    agent_archive = agent.parent / ('v' + manifest['version']['version']) / 'nebula-linux-x86_64.tar.gz'
+    agent_archive = agent.parent / ('v' + manifest['version']['version']) / 'nubols-linux-x86_64.tar.gz'
     pin = json.loads((ROOT / 'release/runtime.json').read_text())
     package = json.loads((ROOT / 'package.json').read_text())
     archive = 'vendor/nebula-runtime-ui-' + pin['uiVersion'] + '.tgz'
@@ -82,7 +82,7 @@ def main():
         context.mkdir()
         runtime = Path(directory) / 'runtime'
         runtime.mkdir()
-        for name in ('nebula', 'manifest.json'):
+        for name in ('nubols', 'manifest.json'):
             shutil.copy2(agent / name, runtime / name)
         notices = extract_notices(agent_archive, qualification['archive_sha256'], runtime / 'notices')
         for name in ('src', 'scripts', 'release'):
@@ -108,8 +108,8 @@ def main():
             with (output / 'fixture-build.log').open('w') as log:
                 subprocess.run(fixture, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
     artifact = output / 'artifact'
-    assert sha(artifact / 'runtime/nebula') == manifest['sha256'], 'Bundled Agent bytes changed'
-    versions = re.findall(r'\bGLIBC_([0-9.]+)', command('readelf', '--version-info', str(artifact / 'Nebula')))
+    assert sha(artifact / 'runtime/nubols') == manifest['sha256'], 'Bundled Agent bytes changed'
+    versions = re.findall(r'\bGLIBC_([0-9.]+)', command('readelf', '--version-info', str(artifact / 'Nubols')))
     highest = max(versions, key=lambda value: tuple(map(int, value.split('.'))))
     assert tuple(map(int, highest.split('.'))) <= (2, 35), 'Desktop raised the baseline'
     # Verify the installed package carries the same Agent, not just the portable copy.
@@ -120,21 +120,21 @@ def main():
     deb = debs[0]
     with tempfile.TemporaryDirectory(prefix='nebula-desktop-deb-') as directory:
         subprocess.run(['dpkg-deb', '-x', str(deb), directory], check=True)
-        bundled = list(Path(directory).glob('usr/lib/**/runtime/nebula'))
+        bundled = list(Path(directory).glob('usr/lib/**/runtime/nubols'))
         assert len(bundled) == 1 and sha(bundled[0]) == manifest['sha256']
         verify_notices(bundled[0].parent / 'notices/nebula-agent', notices)
     image = images[0]
     with tempfile.TemporaryDirectory(prefix='nebula-desktop-appimage-') as directory:
         subprocess.run([str(image), '--appimage-extract'], cwd=directory,
                        stdout=subprocess.DEVNULL, check=True)
-        bundled = list(Path(directory).glob('squashfs-root/usr/lib/**/runtime/nebula'))
+        bundled = list(Path(directory).glob('squashfs-root/usr/lib/**/runtime/nubols'))
         assert len(bundled) == 1 and sha(bundled[0]) == manifest['sha256'], 'AppImage changed Agent bytes'
         verify_notices(bundled[0].parent / 'notices/nebula-agent', notices)
     verify_notices(artifact / 'runtime/notices/nebula-agent', notices)
     portable_archive(artifact, manifest['version'])
-    with tarfile.open(artifact / 'Nebula-portable-linux-x86_64.tar.gz') as portable:
+    with tarfile.open(artifact / 'Nubols-portable-linux-x86_64.tar.gz') as portable:
         for name, digest in notices.items():
-            data = portable.extractfile('Nebula-portable/runtime/notices/nebula-agent/' + name).read()
+            data = portable.extractfile('Nubols-portable/runtime/notices/nebula-agent/' + name).read()
             assert hashlib.sha256(data).hexdigest() == digest
     if not dirty and (command('git', 'rev-parse', 'HEAD') != revision or
                       command('git', 'status', '--porcelain', '--untracked-files=normal')):
@@ -156,7 +156,7 @@ def main():
         info = json.loads((output / 'upgrade-fixture/fixture.json').read_text())
         with tempfile.TemporaryDirectory(prefix='nebula-desktop-predecessor-') as directory:
             subprocess.run(['dpkg-deb', '-x', str(predecessor), directory], check=True)
-            bundled = list(Path(directory).glob('usr/lib/**/runtime/nebula'))
+            bundled = list(Path(directory).glob('usr/lib/**/runtime/nubols'))
             assert len(bundled) == 1 and sha(bundled[0]) == manifest['sha256']
             verify_notices(bundled[0].parent / 'notices/nebula-agent', notices)
         assert command('dpkg-deb', '-f', str(predecessor), 'Version') == info['version']

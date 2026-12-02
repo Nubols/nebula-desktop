@@ -16,7 +16,7 @@ class AgentNoticesTest(unittest.TestCase):
     def archive(self, root, extra=(), omit=None):
         archive = root / 'agent.tar.gz'
         with tarfile.open(archive, 'w:gz') as tar:
-            for name in ['nebula', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/vendor.txt']:
+            for name in ['nubols', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/vendor.txt']:
                 if name == omit:
                     continue
                 data = ('original ' + name).encode()
@@ -34,7 +34,7 @@ class AgentNoticesTest(unittest.TestCase):
             target = root / 'notices'
             inventory = notices.extract_notices(archive, digest, target)
             self.assertEqual(set(inventory), {'LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/vendor.txt'})
-            self.assertFalse((target / 'nebula').exists())
+            self.assertFalse((target / 'nubols').exists())
             notices.verify_notices(target, inventory)
             (target / 'licenses/vendor.txt').unlink()
             with self.assertRaises(ValueError):

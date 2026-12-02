@@ -21,7 +21,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN = ROOT / 'release/runtime.json'
-ARCHIVE = 'nebula-linux-x86_64.tar.gz'
+ARCHIVE = 'nubols-linux-x86_64.tar.gz'
 
 
 def fetch(source, path):
@@ -45,9 +45,9 @@ def main():
     if hashlib.sha256(archive).hexdigest() != expected[0]:
         raise SystemExit('Archive checksum mismatch')
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
-        binary = tar.extractfile('nebula').read()
+        binary = tar.extractfile('nubols').read()
     with tempfile.TemporaryDirectory() as directory:
-        path = Path(directory) / 'nebula'
+        path = Path(directory) / 'nubols'
         path.write_bytes(binary)
         path.chmod(0o755)
         reported = json.loads(subprocess.check_output([str(path), '--version']))

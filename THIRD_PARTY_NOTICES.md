@@ -1,13 +1,13 @@
 # Third-party notices
 
-The root MIT license covers Nebula's own Desktop source. Third-party components
+The root MIT license covers Nubols' own Desktop source. Third-party components
 retain their own licenses and notices.
 
-- The pinned **Nebula Agent** archive carries its MIT license, third-party
+- The pinned **Nubols Agent** archive carries its MIT license, third-party
   notices and individual license files. The controlled Linux builder verifies
   their checksums and includes them in every package under
   `runtime/notices/nebula-agent/`.
-- The compiled **Nebula runtime UI** package carries its MIT license,
+- The compiled **Nubols runtime UI** package carries its MIT license,
   third-party notices, font licenses and provider-icon provenance. Preserve
   these files when bundling its compiled code and assets.
 - JavaScript dependencies are pinned by `bun.lock`; Rust dependencies are
