@@ -32,7 +32,7 @@ def main():
     assert manifest['files'][deb.name] == digest
     output.mkdir(parents=True, exist_ok=False)
     results = []
-    with tempfile.TemporaryDirectory(prefix='nebula-desktop-install-') as directory:
+    with tempfile.TemporaryDirectory(prefix='nubols-desktop-install-') as directory:
         context = Path(directory)
         shutil.copy2(deb, context / 'candidate.deb')
         for name, image in IMAGES.items():
@@ -41,12 +41,12 @@ def main():
 COPY candidate.deb /tmp/candidate.deb
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && \\
     apt-get install -y --no-install-recommends /tmp/candidate.deb && \\
-    ldd /usr/bin/nebula-desktop > /tmp/desktop-libraries && \\
+    ldd /usr/bin/nubols-desktop > /tmp/desktop-libraries && \\
     ! grep -q 'not found' /tmp/desktop-libraries
-RUN useradd --create-home nebula-test
-USER nebula-test
-ENV HOME=/home/nebula-test
-RUN /usr/lib/Nebula/runtime/nebula --version
+RUN useradd --create-home nubols-test
+USER nubols-test
+ENV HOME=/home/nubols-test
+RUN /usr/lib/Nubols/runtime/nubols --version
 FROM scratch AS evidence
 COPY --from=0 /tmp/desktop-libraries /desktop-libraries.txt
 COPY --from=0 /var/lib/dpkg/status /packages.txt

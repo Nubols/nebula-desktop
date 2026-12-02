@@ -9,23 +9,23 @@ CLI installer and runtime. Use the Windows checks below for the NSIS installer.
 
 Use a clean Windows 11 x64 machine or a Windows VM that can run WSL 2, with a
 disposable Windows user and workspace. Test both a machine without WSL (the app
-offers **Install WSL**) and one with WSL but no `Nebula` distro (the app imports
+offers **Install WSL**) and one with WSL but no `Nubols` distro (the app imports
 its bundled image on first launch). Keep the
 VM snapshot or test profile so you can repeat the install from the same state.
 Copy the local installer and its SHA256SUMS file into the machine. Record the
-Windows build, WSL version, the bundled `nebula-rootfs.version`, and installer
+Windows build, WSL version, the bundled `nubols-rootfs.version`, and installer
 SHA-256 before testing.
 Keep any provider credentials and personal chat data out of the test profile.
 
 ## Verify the installer
 
-1. Run the NSIS installer from the copied folder. Open Nebula from its Start
+1. Run the NSIS installer from the copied folder. Open Nubols from its Start
    menu entry. Confirm the welcome screen renders and completes.
-2. Close Nebula and relaunch the installed executable from PowerShell with
-   `NEBULA_DESKTOP_WORKSPACE` set to an absolute Windows path that contains
+2. Close Nubols and relaunch the installed executable from PowerShell with
+   `NUBOLS_DESKTOP_WORKSPACE` set to an absolute Windows path that contains
    spaces. Reuse that value on each subsequent launch. Start a chat using a
    local test provider. Verify streamed output and reopen the saved chat.
-3. Open the integrated terminal and run `pwd` and `printf 'nebula terminal\n'`.
+3. Open the integrated terminal and run `pwd` and `printf 'nubols terminal\n'`.
    Check that the terminal starts in the selected workspace and displays output.
 4. Close the window and confirm the Agent process it started in Ubuntu exits.
    Reopen the app and confirm the workspace, chats, and onboarding preferences

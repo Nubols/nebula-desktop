@@ -7,13 +7,13 @@ hash=$(sha256sum -- "$1")
 hash=${hash%% *}
 case "$hash" in ''|*[!0-9a-f]*) echo 'Cannot checksum the bundled runtime.' >&2; exit 1;; esac
 test "${#hash}" -eq 64
-directory="$HOME/.cache/nebula-desktop/runtimes/$hash"
+directory="$HOME/.cache/nubols-desktop/runtimes/$hash"
 mkdir -p -- "$directory"
-target="$directory/nebula"
+target="$directory/nubols"
 existing=""
 if test -f "$target"; then existing=$(sha256sum -- "$target"); existing=${existing%% *}; fi
 if test "$existing" != "$hash"; then
-  temporary=$(mktemp "$directory/.nebula.XXXXXX")
+  temporary=$(mktemp "$directory/.nubols.XXXXXX")
   trap 'rm -f -- "$temporary"' EXIT HUP INT TERM
   cp -- "$1" "$temporary"
   copied=$(sha256sum -- "$temporary")
@@ -37,7 +37,7 @@ pub fn stage(app: &tauri::AppHandle, distro: &str, user: Option<&str>) -> Result
         command.args(["--user", user]);
     }
     let output = command
-        .args(["--exec", "sh", "-c", STAGE, "nebula-runtime-stage", &source])
+        .args(["--exec", "sh", "-c", STAGE, "nubols-runtime-stage", &source])
         .creation_flags(super::CREATE_NO_WINDOW)
         .output()
         .map_err(|e| e.to_string())?;
@@ -77,7 +77,7 @@ mod tests {
     #[test]
     fn immutable_checked_copies_survive_replacement_and_repair_corruption() {
         let home =
-            std::env::temp_dir().join(format!("nebula-runtime-stage-{}", crate::random_token()));
+            std::env::temp_dir().join(format!("nubols-runtime-stage-{}", crate::random_token()));
         fs::create_dir_all(&home).unwrap();
         let source = home.join("Windows install with spaces");
         fs::write(&source, "#!/bin/sh\nprintf first").unwrap();

@@ -30,7 +30,7 @@ export async function configureDesktopRuntime(): Promise<RuntimeTransport | null
     const config = await invoke<DesktopRuntimeConfig>('runtime_config')
     return createLocalRuntimeTransport({ origin: config.origin, token: config.token })
   } catch (error) {
-    console.error('[nebula] desktop runtime failed to start', error)
+    console.error('[nubols] desktop runtime failed to start', error)
     throw error
   }
 }

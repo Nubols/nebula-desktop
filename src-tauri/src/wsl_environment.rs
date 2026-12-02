@@ -38,7 +38,7 @@ pub fn distro() -> String {
     match active() {
         Some(Environment::Managed) => super::wsl_setup::DISTRO.into(),
         Some(Environment::Existing { distro, .. }) => distro,
-        None => std::env::var("NEBULA_WSL_DISTRO")
+        None => std::env::var("NUBOLS_WSL_DISTRO")
             .ok()
             .filter(|s| !s.trim().is_empty())
             .unwrap_or_else(|| "Ubuntu".into()),
@@ -92,7 +92,7 @@ pub mod windows {
         // Preserve existing Desktop installations without prompting or switching.
         let existing = std::env::var("LOCALAPPDATA").ok().is_some_and(|base| {
             std::path::Path::new(&base)
-                .join("Nebula/wsl/image-version")
+                .join("Nubols/wsl/image-version")
                 .is_file()
         });
         Ok(first_selection(saved, existing))
@@ -101,13 +101,13 @@ pub mod windows {
         if let Some(saved) = load(app)? {
             return Ok(saved);
         }
-        if let Ok(distro) = std::env::var("NEBULA_WSL_DISTRO") {
+        if let Ok(distro) = std::env::var("NUBOLS_WSL_DISTRO") {
             if !distro.trim().is_empty() {
                 return Ok(Environment::Existing { distro, user: None });
             }
         }
         Err(format!(
-            "{SELECTION_REQUIRED}Choose the Linux environment for Nebula."
+            "{SELECTION_REQUIRED}Choose the Linux environment for Nubols."
         ))
     }
     pub fn distributions() -> Result<Vec<String>, String> {
@@ -143,7 +143,7 @@ test -n "$HOME" && test -d "$HOME" || { echo 'The Linux user has no home directo
 for tool in bash setsid timeout curl; do command -v "$tool" >/dev/null || { printf 'Missing dependency: %s\n' "$tool" >&2; exit 1; }; done
 test -d "$2" && test -w "$2" || { echo 'The Windows workspace is not writable from this distribution.' >&2; exit 1; }
 "$1" --version
-"#, "nebula-environment-check", &binary, &workspace])
+"#, "nubols-environment-check", &binary, &workspace])
                 .creation_flags(super::super::CREATE_NO_WINDOW).output().map_err(|e| e.to_string())?;
             if !output.status.success() {
                 return Err(format!(

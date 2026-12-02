@@ -11,9 +11,9 @@ import time
 import urllib.request
 
 previous, current = map(lambda path: str(Path(path).resolve()), sys.argv[1:3])
-with tempfile.TemporaryDirectory(prefix='nebula-desktop-upgrade-') as directory:
+with tempfile.TemporaryDirectory(prefix='nubols-desktop-upgrade-') as directory:
     root = Path(directory)
-    state = root / '.nebula'
+    state = root / '.nubols'
     (state / 'chats').mkdir(parents=True)
     transcript = [{'role': 'user', 'content': 'Existing upgrade fixture'}]
     (state / 'chats/upgrade.json').write_text(json.dumps(transcript))
@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory(prefix='nebula-desktop-upgrade-') as directory:
         sock.bind(('127.0.0.1', 0)); port = sock.getsockname()[1]
     configuration = {'port': port, 'http_token': 'isolated-upgrade-token', 'provider': 'openai', 'model': 'fixture', 'api_key': 'fixture-only'}
     (state / 'config.json').write_text(json.dumps(configuration))
-    env = {key: value for key, value in os.environ.items() if not key.startswith('NEBULA_')}
+    env = {key: value for key, value in os.environ.items() if not key.startswith('NUBOLS_')}
     env['HOME'] = directory
     base = f'http://127.0.0.1:{port}'
     def request(path):
@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory(prefix='nebula-desktop-upgrade-') as directory:
             return json.load(response)
     for stage, binary in [('previous', previous), ('upgrade', current), ('rollback', previous)]:
         with (root / (stage + '.log')).open('w') as log:
-            process = subprocess.Popen([binary, '--serve', '--workspace', directory, '--nebula-dir', str(state)], env=env, stdout=log, stderr=log)
+            process = subprocess.Popen([binary, '--serve', '--workspace', directory, '--nubols-dir', str(state)], env=env, stdout=log, stderr=log)
             try:
                 for attempt in range(100):
                     try: request('/health/ready'); break

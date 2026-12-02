@@ -17,7 +17,7 @@ Bun and Rust installed:
 python3 tests/compatibility/build.py \
   --agent-artifact /path/to/qualified-agent/artifact \
   --qualification /path/to/agent-qualification.json \
-  --output /tmp/nebula-desktop-candidate
+  --output /tmp/nubols-desktop-candidate
 ```
 
 The builder uses a digest-pinned Ubuntu 22.04 image with patched packages.
@@ -57,8 +57,8 @@ Check Debian dependency resolution and library loading in clean Ubuntu userlands
 
 ```sh
 python3 tests/compatibility/install.py \
-  --candidate /tmp/nebula-desktop-candidate \
-  --output /tmp/nebula-desktop-install-evidence
+  --candidate /tmp/nubols-desktop-candidate \
+  --output /tmp/nubols-desktop-install-evidence
 ```
 
 This installs the exact package through apt with only its declared dependencies,

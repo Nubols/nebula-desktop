@@ -20,7 +20,7 @@ spec.loader.exec_module(vm)
 
 class DesktopCertificateTest(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory(prefix='nebula-desktop-certificate-test-')
+        temporary = tempfile.TemporaryDirectory(prefix='nubols-desktop-certificate-test-')
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         self.candidate = self.root / 'build'

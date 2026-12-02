@@ -26,17 +26,17 @@ function UpdatesPanel() {
   let body: React.ReactNode
   if (status === 'checking') body = <p className="text-[var(--color-text-muted)]">Checking for updates…</p>
   else if ('error' in status) body = <p className="text-[var(--color-text-muted)]">Could not check for updates. {status.error}</p>
-  else if (status.unsupported) body = <><p className="text-[var(--color-text-secondary)]">Nebula {status.current}</p><p className="mt-1 text-[var(--color-text-muted)]">{status.unsupported}</p></>
+  else if (status.unsupported) body = <><p className="text-[var(--color-text-secondary)]">Nubols {status.current}</p><p className="mt-1 text-[var(--color-text-muted)]">{status.unsupported}</p></>
   else if (status.available) body = (
     <>
-      <p className="text-[var(--color-text-secondary)]">Nebula {status.available} is available</p>
+      <p className="text-[var(--color-text-secondary)]">Nubols {status.available} is available</p>
       <p className="mt-1 text-[var(--color-text-muted)]">You have {status.current}. Chats and settings are kept.</p>
       <Button variant="primary" size="compact" className="mt-2.5" disabled={installing} onClick={() => { void install() }}>
         {installing ? 'Updating…' : 'Update and restart'}
       </Button>
     </>
   )
-  else body = <><p className="text-[var(--color-text-secondary)]">Nebula {status.current}</p><p className="mt-1 text-[var(--color-text-muted)]">You have the latest version.</p></>
+  else body = <><p className="text-[var(--color-text-secondary)]">Nubols {status.current}</p><p className="mt-1 text-[var(--color-text-muted)]">You have the latest version.</p></>
   return <div className="text-sm leading-6">{body}</div>
 }
 

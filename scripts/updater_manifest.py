@@ -3,7 +3,7 @@
 
 `updater_manifest.py build-config [--insecure-transport]` instead prints the
 Tauri config for an update-enabled build: updater artifacts on, and the public
-key from NEBULA_UPDATER_PUBKEY (the bundler checks its signatures against it,
+key from NUBOLS_UPDATER_PUBKEY (the bundler checks its signatures against it,
 and the app enables updates only when it is set). --insecure-transport allows
 an HTTP feed, for local tests only.
 
@@ -47,7 +47,7 @@ def manifest(directory, version, base_url, notes='', now=None):
 def build_config(public_key, insecure=False):
     key = public_key.strip()
     if not key:
-        raise SystemExit('Set NEBULA_UPDATER_PUBKEY to the update public key')
+        raise SystemExit('Set NUBOLS_UPDATER_PUBKEY to the update public key')
     updater = {'pubkey': key}
     if insecure:
         updater['dangerousInsecureTransportProtocol'] = True
@@ -56,7 +56,7 @@ def build_config(public_key, insecure=False):
 
 def main():
     if sys.argv[1:2] == ['build-config']:
-        print(json.dumps(build_config(os.environ.get('NEBULA_UPDATER_PUBKEY', ''), '--insecure-transport' in sys.argv[2:])))
+        print(json.dumps(build_config(os.environ.get('NUBOLS_UPDATER_PUBKEY', ''), '--insecure-transport' in sys.argv[2:])))
         return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--directory', type=Path, required=True)

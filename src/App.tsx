@@ -19,7 +19,7 @@ import { localUsageDataSource } from './runtime/usageDataSource'
 
 const WorkspaceApp = lazy(() => import('@nebula/runtime-ui').then(module => ({ default: module.RuntimeWorkspace })))
 const DesktopTerminal = lazy(() => import('./components/workspace/DesktopTerminal').then(module => ({ default: module.DesktopTerminal })))
-const runtimeBaseUrl = import.meta.env.VITE_NEBULA_API_BASE?.replace(/\/$/, '') || '/api'
+const runtimeBaseUrl = import.meta.env.VITE_NUBOLS_API_BASE?.replace(/\/$/, '') || '/api'
 
 interface AppProps {
   startupError?: string

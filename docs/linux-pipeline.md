@@ -24,7 +24,7 @@ Generate its manifest outside all source checkouts:
 ~~~sh
 python3 scripts/linux_release.py init \
   --repositories /home/jorge \
-  --manifest /tmp/nebula-linux-manifest.json
+  --manifest /tmp/nubols-linux-manifest.json
 ~~~
 
 The manifest records full Agent, Frontend and Desktop Git revisions, package
@@ -42,14 +42,14 @@ in the distribution assets.
 ~~~sh
 python3 scripts/linux_release.py prepare \
   --repositories /home/jorge \
-  --manifest /tmp/nebula-linux-manifest.json \
-  --candidate /tmp/nebula-linux-candidate
+  --manifest /tmp/nubols-linux-manifest.json \
+  --candidate /tmp/nubols-linux-candidate
 
 # Explicitly run just the source stage while the full coordinator is completed:
 python3 scripts/linux_release.py run \
-  --candidate /tmp/nebula-linux-candidate --until source
+  --candidate /tmp/nubols-linux-candidate --until source
 
-python3 scripts/linux_release.py report --candidate /tmp/nebula-linux-candidate
+python3 scripts/linux_release.py report --candidate /tmp/nubols-linux-candidate
 ~~~
 
 The full entry point is prepare plus resumable qualification:
@@ -57,8 +57,8 @@ The full entry point is prepare plus resumable qualification:
 ~~~sh
 python3 scripts/linux_release.py qualify \
   --repositories /home/jorge \
-  --manifest /tmp/nebula-linux-manifest.json \
-  --candidate /tmp/nebula-linux-candidate
+  --manifest /tmp/nubols-linux-manifest.json \
+  --candidate /tmp/nubols-linux-candidate
 ~~~
 
 It must not report success until all four real Desktop OS/session combinations
@@ -72,10 +72,10 @@ both steps. Copy the runner to a local Windows folder if your execution policy
 treats the WSL share as remote.
 
 ~~~powershell
-$runner = Join-Path $env:TEMP 'nebula-check-wsl2-release.ps1'
-Copy-Item '\wsl.localhost\Ubuntu\home\jorge\nebula-tauri\scripts\check-wsl2-release.ps1' $runner
-$candidate = '/home/jorge/release-candidates/nebula-beta/candidate'
-wsl.exe -d Ubuntu --exec python3 "$candidate/sources/nebula-tauri/scripts/linux_release.py" run --candidate $candidate
+$runner = Join-Path $env:TEMP 'nubols-check-wsl2-release.ps1'
+Copy-Item '\wsl.localhost\Ubuntu\home\jorge\nubols-desktop\scripts\check-wsl2-release.ps1' $runner
+$candidate = '/home/jorge/release-candidates/nubols-beta/candidate'
+wsl.exe -d Ubuntu --exec python3 "$candidate/sources/nubols-desktop/scripts/linux_release.py" run --candidate $candidate
 if ($LASTEXITCODE -ne 0) { throw 'Linux qualification failed.' }
 & $runner -Candidate $candidate -StateRoot 'D:\NebulaReleaseChecks'
 ~~~
@@ -180,16 +180,16 @@ in these fixtures.
 
 The Linux release qualification workflow calls the same qualify command. It
 requires an explicitly configured self-hosted Linux/X64 runner labelled
-nebula-release, with Docker, /dev/kvm, the pinned Bun/Rust tools and source-check
+nubols-release, with Docker, /dev/kvm, the pinned Bun/Rust tools and source-check
 dependencies available. The manifest is supplied as JSON through the manual
 workflow input, not interpolated as shell code.
 
-Private Agent/Frontend checkouts require a NEBULA_RELEASE_READ_TOKEN Actions
+Private Agent/Frontend checkouts require a NUBOLS_RELEASE_READ_TOKEN Actions
 secret with read-only Contents access to those two repositories. Checkout
 credentials are not persisted. Setup and dispatch are separate user actions;
 this coordinator never creates a runner or triggers hosted jobs.
 
-Set the repository variable `NEBULA_RELEASE_STORE` to an absolute persistent
+Set the repository variable `NUBOLS_RELEASE_STORE` to an absolute persistent
 directory on that runner, owned by its user with mode `0700`, outside the Actions
 workspace and runner temporary directory. Candidates and manifests are retained
 there by manifest checksum. This preserves the exact qualified packages after
@@ -210,7 +210,7 @@ The publication command only accepts a fully qualified candidate. It rechecks
 the source pins, toolchain, recorded evidence and package bytes. Review its plan:
 
 ~~~sh
-python3 scripts/linux_publish.py plan --candidate /tmp/nebula-linux-candidate
+python3 scripts/linux_publish.py plan --candidate /tmp/nubols-linux-candidate
 ~~~
 
 The output lists each published path and checksum, plus exact generated metadata.
@@ -219,7 +219,7 @@ use its SHA-256 in the separate operation:
 
 ~~~sh
 python3 scripts/linux_publish.py publish \
-  --candidate /tmp/nebula-linux-candidate \
+  --candidate /tmp/nubols-linux-candidate \
   --destination /path/to/download-store \
   --approve-plan APPROVED_PLAN_SHA256
 ~~~
@@ -247,7 +247,7 @@ qualification machine:
 
 ~~~sh
 python3 scripts/linux_publish.py export \
-  --candidate /tmp/nebula-linux-candidate \
+  --candidate /tmp/nubols-linux-candidate \
   --output /path/to/new-private-publication-bundle
 ~~~
 
@@ -277,7 +277,7 @@ transfer bundle outside the served download tree.
 
 The Desktop builder verifies the qualified Agent archive checksum and copies its
 `LICENSE`, `THIRD_PARTY_NOTICES.md` and `licenses/` files into
-`runtime/notices/nebula-agent/`. These notices apply to the bundled Agent and its
+`runtime/notices/nubols-agent/`. These notices apply to the bundled Agent and its
 third-party code. They do not assign a license to the Desktop host or shared UI.
 The builder compares every notice file with the original archive in the Debian
 package, AppImage, portable archive and upgrade fixture. Missing or changed

@@ -1,4 +1,4 @@
-//! Windows WSL preparation. Managed selection imports/updates Nebula's image;
+//! Windows WSL preparation. Managed selection imports/updates Nubols' image;
 //! existing selection validates the chosen distro without managing its lifecycle.
 //! Workspace and managed-provider data live outside the disposable managed disk.
 //! Missing WSL is handled separately by the install_wsl command.
@@ -8,7 +8,7 @@
 
 
 
-pub const DISTRO: &str = "Nebula";
+pub const DISTRO: &str = "Nubols";
 pub const WSL_MISSING_PREFIX: &str = "WSL_MISSING: ";
 
 
@@ -41,7 +41,7 @@ pub fn distro_listed(list_output: &str, name: &str) -> bool {
 pub enum Plan {
     /// The installed image matches the bundled one.
     Use,
-    /// No Nebula distro yet.
+    /// No Nubols distro yet.
     Import,
     /// An app update bundles a different image: unregister, then import.
     Reimport,
@@ -81,17 +81,17 @@ mod windows {
 
     fn image(app: &tauri::AppHandle) -> Option<(PathBuf, String)> {
         let directory = app.path().resource_dir().ok()?.join("wsl");
-        let rootfs = directory.join("nebula-rootfs.tar.gz");
-        let version = std::fs::read_to_string(directory.join("nebula-rootfs.version")).ok()?;
+        let rootfs = directory.join("nubols-rootfs.tar.gz");
+        let version = std::fs::read_to_string(directory.join("nubols-rootfs.version")).ok()?;
         rootfs.is_file().then(|| (rootfs, version.trim().to_string()))
     }
 
     fn install_directory() -> Result<PathBuf, String> {
         let base = std::env::var("LOCALAPPDATA").map_err(|_| "LOCALAPPDATA is not set".to_string())?;
-        Ok(Path::new(&base).join("Nebula").join("wsl"))
+        Ok(Path::new(&base).join("Nubols").join("wsl"))
     }
 
-    /// Makes sure the Nebula distro exists and matches the bundled image.
+    /// Makes sure the Nubols distro exists and matches the bundled image.
     pub fn prepare(app: &tauri::AppHandle) -> Result<String, String> {
         let environment = super::super::wsl_environment::windows::selection(app)?;
         if let super::super::wsl_environment::Environment::Existing { distro, .. } = &environment {
@@ -108,7 +108,7 @@ mod windows {
             // A fresh Windows has wsl.exe but no WSL: listing fails with install help.
             let (status_ok, _) = wsl(&["--status"])?;
             if !status_ok {
-                return Err(format!("{WSL_MISSING_PREFIX}Nebula runs its agent in WSL 2, which is not installed yet."));
+                return Err(format!("{WSL_MISSING_PREFIX}Nubols runs its agent in WSL 2, which is not installed yet."));
             }
         }
         let directory = install_directory()?;
@@ -118,14 +118,14 @@ mod windows {
             Plan::Use => {}
             Plan::Foreign => {
                 return Err(format!(
-                    "A WSL distro named {DISTRO} already exists and was not created by Nebula Desktop. Choose it as an existing distribution, or rename it before using managed WSL."
+                    "A WSL distro named {DISTRO} already exists and was not created by Nubols Desktop. Choose it as an existing distribution, or rename it before using managed WSL."
                 ))
             }
             step => {
                 if step == Plan::Reimport {
                     let (ok, text) = wsl(&["--unregister", DISTRO])?;
                     if !ok {
-                        return Err(format!("Could not replace the old Nebula WSL distro: {}", text.trim()));
+                        return Err(format!("Could not replace the old Nubols WSL distro: {}", text.trim()));
                     }
                 }
                 std::fs::create_dir_all(&directory).map_err(|error| format!("cannot create {}: {error}", directory.display()))?;
@@ -133,7 +133,7 @@ mod windows {
                 let image = rootfs.to_string_lossy().into_owned();
                 let (ok, text) = wsl(&["--import", DISTRO, target.as_str(), image.as_str(), "--version", "2"])?;
                 if !ok {
-                    return Err(format!("Could not set up the Nebula WSL distro: {}", text.trim()));
+                    return Err(format!("Could not set up the Nubols WSL distro: {}", text.trim()));
                 }
                 std::fs::write(&marker, &bundled).map_err(|error| format!("cannot record the WSL image version: {error}"))?;
             }
@@ -182,17 +182,17 @@ mod tests {
 
     #[test]
     fn decodes_utf16_and_utf8_output() {
-        let utf16: Vec<u8> = "\u{feff}Ubuntu\r\nNebula\r\n".encode_utf16().flat_map(|unit| unit.to_le_bytes()).collect();
-        assert_eq!(decode_wsl_output(&utf16), "Ubuntu\r\nNebula\r\n");
-        assert_eq!(decode_wsl_output(b"Ubuntu\nNebula\n"), "Ubuntu\nNebula\n");
+        let utf16: Vec<u8> = "\u{feff}Ubuntu\r\nNubols\r\n".encode_utf16().flat_map(|unit| unit.to_le_bytes()).collect();
+        assert_eq!(decode_wsl_output(&utf16), "Ubuntu\r\nNubols\r\n");
+        assert_eq!(decode_wsl_output(b"Ubuntu\nNubols\n"), "Ubuntu\nNubols\n");
     }
 
     #[test]
     fn finds_the_distro_in_a_listing() {
-        assert!(distro_listed("Ubuntu\r\nnebula\r\n", "Nebula"));
-        assert!(distro_listed("* Nebula\n", "Nebula"));
-        assert!(!distro_listed("Ubuntu\r\nNebulaOld\r\n", "Nebula"));
-        assert!(!distro_listed("", "Nebula"));
+        assert!(distro_listed("Ubuntu\r\nnubols\r\n", "Nubols"));
+        assert!(distro_listed("* Nubols\n", "Nubols"));
+        assert!(!distro_listed("Ubuntu\r\nNubolsOld\r\n", "Nubols"));
+        assert!(!distro_listed("", "Nubols"));
     }
 
     #[test]
@@ -206,10 +206,10 @@ mod tests {
 
     #[test]
     fn uses_the_override_or_ubuntu_by_default() {
-        std::env::remove_var("NEBULA_WSL_DISTRO");
+        std::env::remove_var("NUBOLS_WSL_DISTRO");
         assert_eq!(active_distro(), "Ubuntu");
-        std::env::set_var("NEBULA_WSL_DISTRO", "Custom");
+        std::env::set_var("NUBOLS_WSL_DISTRO", "Custom");
         assert_eq!(active_distro(), "Custom");
-        std::env::remove_var("NEBULA_WSL_DISTRO");
+        std::env::remove_var("NUBOLS_WSL_DISTRO");
     }
 }

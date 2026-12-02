@@ -9,23 +9,23 @@ COPY --from=rust-tool /lib/ /opt/rust/lib/
 COPY --from=bun-tool /bun /usr/local/bin/bun
 ENV PATH=/opt/rust/bin:$PATH CARGO_BUILD_JOBS=2 RUSTFLAGS="-C target-cpu=x86-64"
 ENV LDAI_RUNTIME_FILE=/root/.cache/tauri/runtime-x86_64
-WORKDIR /workspace/nebula-tauri
+WORKDIR /workspace/nubols-desktop
 COPY . .
-COPY --from=runtime /nebula /workspace/nebula-agent/nebula
-COPY --from=runtime /manifest.json /workspace/nebula-agent/manifest.json
-COPY --from=runtime /notices/ /workspace/nebula-agent/notices/
+COPY --from=runtime /nubols /workspace/nubols-agent/nubols
+COPY --from=runtime /manifest.json /workspace/nubols-agent/manifest.json
+COPY --from=runtime /notices/ /workspace/nubols-agent/notices/
 RUN python3 tests/compatibility/runtime_notice_config.py
 RUN bun install --frozen-lockfile && bun scripts/verify-release.ts && bun test && bun run lint && \
     python3 tests/compatibility/fetch_packaging_tools.py
 RUN --mount=type=cache,target=/root/.cargo/registry \
     --mount=type=cache,target=/root/.cargo/git \
-    --mount=type=cache,id=nebula-desktop-jammy-target,target=/workspace/nebula-tauri/src-tauri/target,sharing=locked \
+    --mount=type=cache,id=nubols-desktop-jammy-target,target=/workspace/nubols-desktop/src-tauri/target,sharing=locked \
     rm -rf src-tauri/target/release/bundle && \
     bun x --no-install tauri build --config src-tauri/tauri.linux.conf.json --ci -- --locked && \
     python3 tests/compatibility/preserve_appimage_runtime.py && \
-    mkdir -p /out/runtime && cp src-tauri/target/release/nebula-desktop /out/Nebula && \
-    cp /workspace/nebula-agent/nebula /out/runtime/nebula && \
-    mkdir -p /out/runtime/notices && cp -r /workspace/nebula-agent/notices /out/runtime/notices/nebula-agent && \
+    mkdir -p /out/runtime && cp src-tauri/target/release/nubols-desktop /out/Nubols && \
+    cp /workspace/nubols-agent/nubols /out/runtime/nubols && \
+    mkdir -p /out/runtime/notices && cp -r /workspace/nubols-agent/notices /out/runtime/notices/nubols-agent && \
     cp src-tauri/target/release/bundle/deb/*.deb /out/ && \
     cp src-tauri/target/release/bundle/appimage/*.AppImage /out/ && \
     cp release/linux-packaging-tools.json /out/packaging-tools.json && \
@@ -38,10 +38,10 @@ COPY --from=build /out/ /
 # distinct predecessor version to exercise real package upgrade/downgrade and
 # retained current-format data; never label it historical migration coverage.
 FROM build AS fixture-build
-RUN python3 tests/compatibility/bootstrap_fixture.py --root /workspace/nebula-tauri > /fixture.json
+RUN python3 tests/compatibility/bootstrap_fixture.py --root /workspace/nubols-desktop > /fixture.json
 RUN --mount=type=cache,target=/root/.cargo/registry \
     --mount=type=cache,target=/root/.cargo/git \
-    --mount=type=cache,id=nebula-desktop-jammy-target,target=/workspace/nebula-tauri/src-tauri/target,sharing=locked \
+    --mount=type=cache,id=nubols-desktop-jammy-target,target=/workspace/nubols-desktop/src-tauri/target,sharing=locked \
     rm -rf src-tauri/target/release/bundle && \
     bun x --no-install tauri build --config src-tauri/tauri.linux.conf.json --bundles deb --ci -- --locked && \
     mkdir /out-fixture && cp src-tauri/target/release/bundle/deb/*0.0.0-fixture*.deb /out-fixture/predecessor.deb && \

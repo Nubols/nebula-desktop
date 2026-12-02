@@ -14,7 +14,7 @@ from release_tools import scanners
 
 class ScannerTest(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='nebula-scanner-test-')
+        self.temp = tempfile.TemporaryDirectory(prefix='nubols-scanner-test-')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         buffer = io.BytesIO()

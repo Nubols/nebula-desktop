@@ -63,7 +63,7 @@ async function start() {
 }
 
 void start().catch(error => {
-  console.error('[nebula] interface startup failed', error)
+  console.error('[nubols] interface startup failed', error)
   // Module-loading failures happen before React can mount its boundary.
   const root = document.getElementById('root')
   if (!root) return
@@ -71,11 +71,11 @@ void start().catch(error => {
   panel.setAttribute('role', 'alert')
   panel.className = 'fixed inset-0 flex flex-col items-center justify-center gap-4 bg-black p-6 text-white'
   const title = document.createElement('h1')
-  title.textContent = 'Nebula couldn’t start its interface'
+  title.textContent = 'Nubols couldn’t start its interface'
   const detail = document.createElement('p')
   detail.textContent = error instanceof Error ? error.message : String(error)
   const retry = document.createElement('button')
-  retry.textContent = 'Reload Nebula'
+  retry.textContent = 'Reload Nubols'
   retry.className = 'rounded-lg border border-white/30 px-4 py-2'
   retry.onclick = () => window.location.reload()
   panel.append(title, detail, retry)

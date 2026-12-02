@@ -43,8 +43,8 @@ root=$1
 managed=$2
 if test "$managed" = yes; then
   cli="$root/bin/claude"
-elif test -n "${NEBULA_CLAUDE_CODE:-}"; then
-  cli=$NEBULA_CLAUDE_CODE
+elif test -n "${NUBOLS_CLAUDE_CODE:-}"; then
+  cli=$NUBOLS_CLAUDE_CODE
 elif command -v claude >/dev/null 2>&1; then
   cli=$(command -v claude)
 else
@@ -96,7 +96,7 @@ impl Control {
                     "bash",
                     "-c",
                     script,
-                    "nebula-claude-stop",
+                    "nubols-claude-stop",
                     &self.pid_file,
                 ])
                 .creation_flags(super::CREATE_NO_WINDOW)
@@ -108,7 +108,7 @@ impl Control {
         #[cfg(unix)]
         {
             let _ = std::process::Command::new("bash")
-                .args(["-c", script, "nebula-claude-stop", &self.pid_file])
+                .args(["-c", script, "nubols-claude-stop", &self.pid_file])
                 .stdin(std::process::Stdio::null())
                 .stdout(std::process::Stdio::null())
                 .stderr(std::process::Stdio::null())
@@ -162,8 +162,8 @@ pub fn command(
         c.cwd(&root);
         c
     };
-    #[cfg(windows)] let session_script = "umask 077; printf '%s\\n' \"$$\" > \"$1\"; shift; exec timeout --foreground --kill-after=2s \"$5\" bash -c \"$1\" nebula-claude-setup \"$2\" \"$3\" \"$4\"";
-    #[cfg(unix)] let session_script = "umask 077; printf '%s\\n' \"$$\" > \"$1\"; shift; exec bash -c \"$1\" nebula-claude-setup \"$2\" \"$3\" \"$4\"";
+    #[cfg(windows)] let session_script = "umask 077; printf '%s\\n' \"$$\" > \"$1\"; shift; exec timeout --foreground --kill-after=2s \"$5\" bash -c \"$1\" nubols-claude-setup \"$2\" \"$3\" \"$4\"";
+    #[cfg(unix)] let session_script = "umask 077; printf '%s\\n' \"$$\" > \"$1\"; shift; exec bash -c \"$1\" nubols-claude-setup \"$2\" \"$3\" \"$4\"";
     let seconds = match action {
         Action::Install => "600",
         Action::Login => "300",
@@ -171,7 +171,7 @@ pub fn command(
     cmd.args([
         "-c",
         session_script,
-        "nebula-claude-session",
+        "nubols-claude-session",
         &pid_file,
         script,
         &directory,
@@ -201,7 +201,7 @@ mod tests {
     fn managed_install_and_login_share_persistent_home() {
         use std::os::unix::fs::PermissionsExt;
         let directory =
-            std::env::temp_dir().join(format!("nebula-claude-fixture-{}", crate::random_token()));
+            std::env::temp_dir().join(format!("nubols-claude-fixture-{}", crate::random_token()));
         let root = directory.join("private provider with spaces");
         let bin = directory.join("fixture-bin");
         fs::create_dir_all(&root).unwrap();
@@ -262,7 +262,7 @@ chmod 700 "$HOME/.local/bin/claude"
     fn cancellation_stops_the_setup_process_group() {
         use std::os::unix::process::CommandExt;
         let path =
-            std::env::temp_dir().join(format!("nebula-claude-pid-{}", crate::random_token()));
+            std::env::temp_dir().join(format!("nubols-claude-pid-{}", crate::random_token()));
         let mut child = std::process::Command::new("bash")
             .args([
                 "-c",

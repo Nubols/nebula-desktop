@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { environmentChoice, sameWslEnvironment } from '../src/wslEnvironment'
 test('managed and existing environments remain distinct', () => {
   expect(sameWslEnvironment({ mode: 'managed' }, { mode: 'managed' })).toBe(true)
-  expect(sameWslEnvironment({ mode: 'managed' }, { mode: 'existing', distro: 'Nebula', user: null })).toBe(false)
+  expect(sameWslEnvironment({ mode: 'managed' }, { mode: 'existing', distro: 'Nubols', user: null })).toBe(false)
   expect(sameWslEnvironment(null, { mode: 'managed' })).toBe(false)
 })
 test('switching distro or Linux user requires applying a different preference', () => {

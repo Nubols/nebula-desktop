@@ -41,15 +41,15 @@ if ($StateRoot -notmatch '^[A-Za-z]:\\') { throw 'StateRoot must be on a local W
 $base = @('-d', $BuildDistro, '--exec')
 $wslVersion = Invoke-Wsl @('--version')
 $windows = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
-$owner = $Candidate.TrimEnd('/') + '/sources/nebula-tauri'
+$owner = $Candidate.TrimEnd('/') + '/sources/nubols-desktop'
 $null = Invoke-Wsl ($base + @('python3', "$owner/scripts/linux_release.py", 'report', '--candidate', $Candidate))
 $report = Invoke-Wsl ($base + @('cat', "$Candidate/report.json")) | ConvertFrom-Json
 if ($report.status -ne 'qualified-not-published') { throw 'The Linux candidate must be qualified first.' }
 $manifest = Invoke-Wsl ($base + @('cat', "$Candidate/manifest.json")) | ConvertFrom-Json
 $release = $report.stages.'agent-build'.data.release
 if ($release -notmatch '^work/agent-build/attempt-\d+/release$') { throw 'Invalid Agent artifact path.' }
-$agentHash = $report.artifacts.agent.nebula
-$archiveHash = $report.artifacts.agent.'nebula-linux-x86_64.tar.gz'
+$agentHash = $report.artifacts.agent.nubols
+$archiveHash = $report.artifacts.agent.'nubols-linux-x86_64.tar.gz'
 $version = Invoke-Wsl ($base + @('cat', "$Candidate/$release/latest.txt"))
 if ($version -notmatch '^v?\d+\.\d+\.\d+([-+][a-zA-Z0-9.-]+)?$') { throw 'Invalid Agent version.' }
 $version = $version.TrimStart('v')
@@ -118,7 +118,7 @@ foreach ($target in $Ubuntu | Select-Object -Unique) {
             $container = Invoke-Wsl ($base + @('docker', 'create', '--pull', 'never', '--platform', 'linux/amd64', $image))
             if ($container -notmatch '^[a-f0-9]{64}$') { throw 'Unexpected Docker container identifier.' }
             $null = Invoke-Wsl ($base + @('docker', 'export', '--output', "$mount/rootfs.tar", $container))
-            $null = Invoke-Wsl ($base + @('tar', '-cf', "$mount/source.tar", '-C', "$Candidate/sources/nebula-agent",
+            $null = Invoke-Wsl ($base + @('tar', '-cf', "$mount/source.tar", '-C', "$Candidate/sources/nubols-agent",
                 'scripts/install.sh', 'tests/compatibility/install_test.py', 'tests/compatibility/run.py',
                 '--exclude=__pycache__', 'tests/compatibility/fixtures'))
             $null = Invoke-Wsl ($base + @('tar', '-cf', "$mount/release.tar", '-C', "$Candidate/$release", 'latest.txt', "v$version", 'upgrade-fixture'))
@@ -136,15 +136,15 @@ foreach ($target in $Ubuntu | Select-Object -Unique) {
             $dependencies = @('bash', 'curl', 'git', 'tar', 'util-linux', 'passwd', 'ca-certificates', 'libstdc++6', 'python3')
             $libraries = if ($target -eq '22.04') { @('libcurl4', 'libssl3') } else { @('libcurl4t64', 'libssl3t64') }
             $null = Invoke-Wsl ($guest + @('env', 'DEBIAN_FRONTEND=noninteractive', 'apt-get', 'install', '-y', '--no-install-recommends') + $dependencies + $libraries)
-            $null = Invoke-Wsl ($guest + @('/usr/sbin/useradd', '--create-home', 'nebula-test'))
-            $homePath = '/home/nebula-test'
+            $null = Invoke-Wsl ($guest + @('/usr/sbin/useradd', '--create-home', 'nubols-test'))
+            $homePath = '/home/nubols-test'
             $null = Invoke-Wsl ($guest + @('mkdir', "$homePath/source", "$homePath/release"))
             $null = Invoke-Wsl ($guest + @('tar', '-xf', "$mount/source.tar", '-C', "$homePath/source"))
             $null = Invoke-Wsl ($guest + @('tar', '-xf', "$mount/release.tar", '-C', "$homePath/release"))
-            $transferredHash = Invoke-Wsl ($guest + @('sha256sum', "$homePath/release/v$version/nebula-linux-x86_64.tar.gz"))
+            $transferredHash = Invoke-Wsl ($guest + @('sha256sum', "$homePath/release/v$version/nubols-linux-x86_64.tar.gz"))
             if (($transferredHash -split '\s+')[0] -ne $archiveHash) { throw 'The WSL release archive checksum does not match.' }
-            $null = Invoke-Wsl ($guest + @('chown', '-R', 'nebula-test:nebula-test', $homePath))
-            $fixture = @('-d', $distro, '-u', 'nebula-test', '--cd', $homePath, '--exec',
+            $null = Invoke-Wsl ($guest + @('chown', '-R', 'nubols-test:nubols-test', $homePath))
+            $fixture = @('-d', $distro, '-u', 'nubols-test', '--cd', $homePath, '--exec',
                 'python3', "$homePath/source/tests/compatibility/install_test.py", '--release', "$homePath/release")
             $null = Invoke-Wsl ($fixture + @('--output', "$homePath/fresh-install.json"))
             $fresh = Invoke-Wsl ($guest + @('cat', "$homePath/fresh-install.json")) | ConvertFrom-Json

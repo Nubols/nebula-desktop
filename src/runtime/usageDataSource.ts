@@ -2,7 +2,7 @@ import type { ChatSession, PersonalDashboardOverview, UsageDataSource, UsageSumm
 import type { RuntimeTransport } from '@nebula/runtime-ui/transport'
 
 async function readJson<T>(response: Response): Promise<T> {
-  if (response.status === 404) throw new Error('Update your Nebula runtime to use the personal dashboard.')
+  if (response.status === 404) throw new Error('Update your Nubols runtime to use the personal dashboard.')
   if (!response.ok) throw new Error(`Could not load local usage (HTTP ${response.status}).`)
   return response.json() as Promise<T>
 }

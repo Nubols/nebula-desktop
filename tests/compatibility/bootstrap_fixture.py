@@ -22,7 +22,7 @@ def prepare(root):
     if count != 1:
         raise ValueError('Cargo package version does not match Desktop config')
     lock = root / 'src-tauri/Cargo.lock'
-    lock_pattern = r'(?m)(^name = "nebula-desktop"\nversion = )"' + re.escape(original) + r'"'
+    lock_pattern = r'(?m)(^name = "nubols-desktop"\nversion = )"' + re.escape(original) + r'"'
     updated_lock, count = re.subn(lock_pattern, lambda match: match[1] + '"' + VERSION + '"', lock.read_text())
     if count != 1:
         raise ValueError('Cargo lockfile does not contain the expected root version')

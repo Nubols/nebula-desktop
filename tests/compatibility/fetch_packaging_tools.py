@@ -18,7 +18,7 @@ def main():
         assert Path(tool['name']).name == tool['name']
         path = args.directory / tool['name']
         request = urllib.request.Request(tool['url'], headers={
-            'Accept': 'application/octet-stream', 'User-Agent': 'Nebula-packaging'})
+            'Accept': 'application/octet-stream', 'User-Agent': 'Nubols-packaging'})
         data = path.read_bytes() if path.exists() else urllib.request.urlopen(request, timeout=60).read()
         if hashlib.sha256(data).hexdigest() != tool['sha256']:
             raise RuntimeError('Packaging helper checksum mismatch: ' + tool['name'])

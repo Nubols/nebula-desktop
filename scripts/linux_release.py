@@ -17,7 +17,7 @@ import time
 from release_tools import scanners
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORIES = {'agent': 'nebula-agent', 'frontend': 'nebula-frontend', 'desktop': 'nebula-tauri'}
+REPOSITORIES = {'agent': 'nubols-agent', 'frontend': 'nubols-frontend', 'desktop': 'nubols-desktop'}
 STAGES = ('source', 'agent-build', 'agent-qualify', 'desktop-build', 'desktop-qualify')
 DESKTOP_CHECKS = {'deb-clean-install', 'appimage-launch', 'appimage-extracted-launch', 'portable-launch',
                   'runtime-authentication', 'ui-chat', 'terminal-pty', 'native-file-picker',
@@ -199,7 +199,7 @@ def ci_inputs(environment=None):
     manifest = validate_manifest(json.loads(environment['RELEASE_MANIFEST']))
     configured = environment.get('RELEASE_STORE', '')
     if not configured or '\n' in configured or '\r' in configured or not Path(configured).is_absolute():
-        raise ValueError('Set NEBULA_RELEASE_STORE to an absolute persistent directory on the self-hosted runner')
+        raise ValueError('Set NUBOLS_RELEASE_STORE to an absolute persistent directory on the self-hosted runner')
     store = Path(configured).resolve()
     workspace = Path(environment['GITHUB_WORKSPACE']).resolve()
     temporary = Path(environment['RUNNER_TEMP']).resolve()
@@ -270,7 +270,7 @@ def candidate_report(candidate, state):
                 or guests['status'] != 'qualified'
                 or guests['desktop_files'] != desktop['files']):
             raise ValueError('Complete qualification certificates do not match the candidate')
-        matrix = read(candidate / 'sources/nebula-agent/tests/compatibility/matrix.json')
+        matrix = read(candidate / 'sources/nubols-agent/tests/compatibility/matrix.json')
         expected = {name + ':' + session for name in matrix['vms'] for session in ('x11', 'wayland')}
         results = guests['results']
         if len(results) != len(expected) or {r['target'] + ':' + r['session'] for r in results} != expected:
@@ -284,8 +284,8 @@ def candidate_report(candidate, state):
     agent_build = state['stages'].get('agent-build', {})
     if agent_build.get('status') == 'passed' and agent_build.get('data', {}).get('release'):
         summary = read(candidate / agent_build['data']['release'] / 'release.json')
-        artifacts['agent'] = {'nebula': summary['artifact_sha256'],
-                              'nebula-linux-x86_64.tar.gz': summary['archive_sha256']}
+        artifacts['agent'] = {'nubols': summary['artifact_sha256'],
+                              'nubols-linux-x86_64.tar.gz': summary['archive_sha256']}
     desktop_build = state['stages'].get('desktop-build', {})
     if desktop_build.get('status') == 'passed' and desktop_build.get('data', {}).get('build'):
         summary = read(candidate / desktop_build['data']['build'] / 'manifest.json')
@@ -295,7 +295,7 @@ def candidate_report(candidate, state):
               'sources': manifest['sources'], 'versions': manifest['versions'],
               'pipeline_sha256': state['pipeline_sha256'], 'stages': state['stages'], 'artifacts': artifacts}
     save(candidate / 'report.json', report)
-    lines = ['# Nebula Linux candidate', '', 'Status: ' + status, '',
+    lines = ['# Nubols Linux candidate', '', 'Status: ' + status, '',
              '| Stage | Status |', '| --- | --- |']
     lines.extend('| ' + stage + ' | ' + state['stages'].get(stage, {}).get('status', 'not-run') + ' |'
                  for stage in STAGES)
@@ -407,7 +407,7 @@ def run_command(candidate, stage, command, cwd):
     cid_path = path.with_suffix('.cid')
     command, owns_container = docker_container_command(command, cid_path)
     environment = {k: v for k, v in os.environ.items()
-                   if not k.startswith('NEBULA_') and k not in ('OPENAI_API_KEY', 'ANTHROPIC_API_KEY')}
+                   if not k.startswith('NUBOLS_') and k not in ('OPENAI_API_KEY', 'ANTHROPIC_API_KEY')}
     environment['PATH'] = str(tool_path('bun').parent) + ':' + str(tool_path('cargo').parent) + ':' + environment.get('PATH', '')
     environment['CARGO_BUILD_JOBS'] = '2'
     print(stage + ': ' + ' '.join(str(a) for a in command), flush=True)
@@ -455,7 +455,7 @@ def execute_stage(candidate, stage, manifest, state, work):
                  '--exit-code', '1', '--format', 'json', '--output', work / (name + '-security.json'),
                  '--skip-dirs', '.git', '--skip-dirs', 'node_modules',
                  '--skip-dirs', 'src-tauri/target', repository], repository)
-        sdk = 'nebula-agent-source:' + manifest['contracts']['agent_sdk_sha256'][:12]
+        sdk = 'nubols-agent-source:' + manifest['contracts']['agent_sdk_sha256'][:12]
         run(['docker', 'build', '--build-arg', 'BASE=' + manifest['images']['agent_checks'],
              '-f', desktop / 'tests/compatibility/agent-source.Dockerfile', '-t', sdk, desktop], desktop)
         home = work / 'agent-home'
@@ -467,7 +467,7 @@ def execute_stage(candidate, stage, manifest, state, work):
                  '-e', 'HOME=/release-home', '-v', str(home) + ':/release-home',
                  '-v', str(sources) + ':' + str(sources), '-v', str(work) + ':' + str(work),
                  '-w', cwd, sdk, *command], cwd)
-        for command in (['make', 'format-check'], ['make', '-j2', 'test'], ['make', '-j2', 'nebula'],
+        for command in (['make', 'format-check'], ['make', '-j2', 'test'], ['make', '-j2', 'nubols'],
                         ['make', 'lint'], ['make', 'profile-test'],
                         ['make', 'profile-smoke', 'PROFILE_ARGS=--settle-seconds 0.2']):
             agent_check(command)
@@ -508,15 +508,15 @@ def execute_stage(candidate, stage, manifest, state, work):
     release = candidate / state['stages']['agent-build']['data']['release']
     if stage == 'agent-qualify':
         userlands, kernels = work / 'userlands', work / 'kernels'
-        run([python, 'tests/compatibility/policy_test.py', release / 'artifact/nebula'])
+        run([python, 'tests/compatibility/policy_test.py', release / 'artifact/nubols'])
         run([python, 'tests/compatibility/run.py', '--artifact', release / 'artifact',
              '--release', release, '--output', userlands])
         run([python, 'tests/compatibility/install_test.py', '--release', release,
              '--previous', release / 'upgrade-fixture', '--output', work / 'installer.json'])
         run(['docker', 'build', '-f', 'tests/compatibility/containers/vm.Dockerfile',
-             '-t', 'nebula-release-vm:' + fingerprint(manifest)[:12], '.'])
+             '-t', 'nubols-release-vm:' + fingerprint(manifest)[:12], '.'])
         run([python, 'tests/compatibility/vm.py', '--artifact', release / 'artifact',
-             '--image', 'nebula-release-vm:' + fingerprint(manifest)[:12], '--output', kernels])
+             '--image', 'nubols-release-vm:' + fingerprint(manifest)[:12], '--output', kernels])
         certificate = work / 'qualification.json'
         run([python, 'tests/compatibility/certify.py', '--release', release,
              '--userlands', userlands / 'results.json', '--kernels', kernels / 'results.json',
@@ -532,7 +532,7 @@ def execute_stage(candidate, stage, manifest, state, work):
             raise ValueError('Desktop candidate is not the pinned clean source')
         if result['ui']['sha256'] != manifest['ui']['sha256']:
             raise ValueError('Desktop bundled a different UI archive')
-        run(['env', 'NEBULA_DESKTOP_TEST_RUNTIME=' + str(build / 'artifact/runtime/nebula'),
+        run(['env', 'NUBOLS_DESKTOP_TEST_RUNTIME=' + str(build / 'artifact/runtime/nubols'),
              'cargo', 'test', '--locked', '--manifest-path', 'src-tauri/Cargo.toml',
              'native_runtime::tests::bundled_runtime_starts_authenticates_and_stops',
              '--', '--ignored'], desktop)
@@ -546,7 +546,7 @@ def execute_stage(candidate, stage, manifest, state, work):
         build = candidate / state['stages']['desktop-build']['data']['build']
         run([python, 'tests/compatibility/install.py', '--candidate', build, '--output', work / 'userlands'], desktop)
         run([python, 'tests/compatibility/desktop_vm.py', '--candidate', build,
-             '--agent-source', agent, '--image', 'nebula-release-vm:' + fingerprint(manifest)[:12],
+             '--agent-source', agent, '--image', 'nubols-release-vm:' + fingerprint(manifest)[:12],
              '--output', work / 'vms'], desktop)
         certificate = read(work / 'vms/qualification.json')
         if certificate['status'] != 'qualified' or certificate['desktop_files'] != read(build / 'manifest.json')['files']:
@@ -560,7 +560,7 @@ def run_stages(candidate, until):
     with candidate_lock(candidate):
         state = read(candidate / 'state.json')
         manifest = check_inputs(candidate, state)
-        if until == 'desktop-qualify' and not (candidate / 'sources/nebula-tauri/tests/compatibility/desktop_vm.py').is_file():
+        if until == 'desktop-qualify' and not (candidate / 'sources/nubols-desktop/tests/compatibility/desktop_vm.py').is_file():
             raise RuntimeError('Pinned Desktop source has no real desktop VM harness; full qualification cannot run')
         for stage in STAGES[:STAGES.index(until) + 1]:
             prior = state['stages'].get(stage)

@@ -4,7 +4,7 @@ import { Button, IconButton } from '@nebula/runtime-ui'
 import { X } from 'lucide-react'
 import { FIRST_UPDATE_CHECK_MS, UPDATE_CHECK_INTERVAL_MS, offeredUpdate, type UpdateStatus } from '../updateStatus'
 
-const DISMISSED_KEY = 'nebula.desktop.dismissedUpdate'
+const DISMISSED_KEY = 'nubols.desktop.dismissedUpdate'
 
 /**
  * Checks for a Desktop update in the background and offers it in a small
@@ -51,10 +51,10 @@ export function UpdateNotice() {
       className="fixed bottom-4 right-4 z-[60] flex max-w-[22rem] items-start gap-3 rounded-[var(--radius-surface)] bg-[var(--color-surface-glass)] p-3 text-[13px] shadow-[var(--shadow-surface)] backdrop-blur-[var(--blur-overlay)]"
     >
       <div className="min-w-0 flex-1">
-        <p className="font-medium text-[var(--color-text-primary)]">Nebula {version} is available</p>
+        <p className="font-medium text-[var(--color-text-primary)]">Nubols {version} is available</p>
         <p className="mt-0.5 leading-5 text-[var(--color-text-muted)]">
           {state === 'installing'
-            ? 'Downloading and installing. Nebula restarts when it is done.'
+            ? 'Downloading and installing. Nubols restarts when it is done.'
             : state === 'failed' ? error : `You have ${status?.current}. Chats and settings are kept.`}
         </p>
         <div className="mt-2.5 flex gap-2">

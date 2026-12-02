@@ -43,24 +43,24 @@ export function WslEnvironmentSettings({ onApplied, onClose }: {
   return <section aria-labelledby="wsl-environment-title" className="mx-auto w-full max-w-3xl space-y-4 text-[13px] text-[var(--color-text-primary)]">
     <div>
       <h2 id="wsl-environment-title" className="text-[15px] font-semibold">Linux environment</h2>
-      <p className="mt-1 text-[12px] leading-5 text-[var(--color-text-muted)]">Choose where Nebula runs on Windows. Only the managed WSL environment is tested and supported.</p>
+      <p className="mt-1 text-[12px] leading-5 text-[var(--color-text-muted)]">Choose where Nubols runs on Windows. Only the managed WSL environment is tested and supported.</p>
     </div>
     {status && <fieldset disabled={busy} className="space-y-4 disabled:opacity-60">
       <Field label="Environment">
         <ContextSelect value={mode} ariaLabel="Linux environment" side="bottom"
-          options={[{ value: 'managed', label: 'Managed by Nebula — recommended' }, { value: 'existing', label: 'Existing WSL distribution — unsupported' }]}
+          options={[{ value: 'managed', label: 'Managed by Nubols — recommended' }, { value: 'existing', label: 'Existing WSL distribution — unsupported' }]}
           onChange={value => { setMode(value); setConfirming(false) }} contentWidth="w-80" />
       </Field>
       <p className="text-[12px] leading-5 text-[var(--color-text-muted)]">
         {mode === 'managed'
-          ? 'Nebula prepares and maintains its own WSL 2 distribution. Your workspace and managed Claude installation stay outside its virtual disk.'
-          : 'Use your own Linux tools, home directory and provider sign-ins. Compatibility is not guaranteed. Nebula checks basic requirements and never replaces or unregisters this distribution.'}
+          ? 'Nubols prepares and maintains its own WSL 2 distribution. Your workspace and managed Claude installation stay outside its virtual disk.'
+          : 'Use your own Linux tools, home directory and provider sign-ins. Compatibility is not guaranteed. Nubols checks basic requirements and never replaces or unregisters this distribution.'}
       </p>
       {mode === 'existing' && <>
         {status.distributions.length ? <Field label="WSL distribution">
           <ContextSelect value={distro} ariaLabel="WSL distribution" side="bottom" options={status.distributions.map(name => ({ value: name, label: name }))}
             onChange={value => { setDistro(value); setConfirming(false) }} />
-        </Field> : <p role="status">No installed distributions found. Install a WSL 2 distribution or choose Managed by Nebula.</p>}
+        </Field> : <p role="status">No installed distributions found. Install a WSL 2 distribution or choose Managed by Nubols.</p>}
         <Field label="Linux user" description="Leave blank to use this distribution’s default user. Existing tools and sign-ins belong to the selected Linux user.">
           <Input value={user} autoComplete="off" placeholder="Default user" onChange={event => { setUser(event.target.value); setConfirming(false) }} />
         </Field>

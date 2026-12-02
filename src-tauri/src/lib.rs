@@ -73,7 +73,7 @@ impl OwnedRuntime {
                 stop.args([
                     "--exec", "sh", "-c",
                     r#"if test -r "$1"; then pid=$(cat "$1"); kill "$pid" 2>/dev/null || true; rm -f "$1"; fi"#,
-                    "nebula-desktop-stop", &pid_file,
+                    "nubols-desktop-stop", &pid_file,
                 ]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
                 stop.creation_flags(CREATE_NO_WINDOW);
                 let _ = stop.status();
@@ -124,7 +124,7 @@ fn toggle_devtools(window: tauri::WebviewWindow) {
 fn pick_project_directory(state: tauri::State<'_, RuntimeState>) -> Result<Option<String>, String> {
     let config = state.config.lock().map_err(|e| e.to_string())?.clone()?;
     let selected = rfd::FileDialog::new()
-        .set_title("Select a Nebula project folder")
+        .set_title("Select a Nubols project folder")
         .set_directory(&config.workspace)
         .pick_folder();
     #[cfg(windows)]
@@ -154,7 +154,7 @@ struct LocalAttachment {
 async fn pick_attachment_files() -> Result<Vec<LocalAttachment>, String> {
     tauri::async_runtime::spawn_blocking(|| {
         let picked = rfd::FileDialog::new()
-            .set_title("Select files for Nebula")
+            .set_title("Select files for Nubols")
             .pick_files()
             .unwrap_or_default();
         if picked.len() > 10 {
@@ -206,7 +206,7 @@ fn wsl_path(path: &Path) -> Result<String, String> {
 }
 
 fn runtime_binary(app: &tauri::AppHandle) -> Result<PathBuf, String> {
-    if let Ok(configured) = std::env::var("NEBULA_DESKTOP_RUNTIME") {
+    if let Ok(configured) = std::env::var("NUBOLS_DESKTOP_RUNTIME") {
         let path = PathBuf::from(configured);
         if path.is_file() {
             return Ok(path);
@@ -216,11 +216,11 @@ fn runtime_binary(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     // Portable builds carry their own runtime next to the executable. Tauri's
     // Linux resource fallback may resolve to a separate /usr/lib installation.
     let adjacent = std::env::current_exe()
-        .map_err(|error| format!("cannot locate Nebula Desktop: {error}"))?
+        .map_err(|error| format!("cannot locate Nubols Desktop: {error}"))?
         .parent()
         .unwrap_or_else(|| Path::new("."))
         .join("runtime")
-        .join("nebula");
+        .join("nubols");
     if adjacent.is_file() {
         return Ok(adjacent);
     }
@@ -230,19 +230,19 @@ fn runtime_binary(app: &tauri::AppHandle) -> Result<PathBuf, String> {
         .resource_dir()
         .map_err(|error| format!("cannot locate application resources: {error}"))?
         .join("runtime")
-        .join("nebula");
+        .join("nubols");
     if resource.is_file() {
         return Ok(resource);
     }
 
-    Err("the bundled Nebula runtime was not found".into())
+    Err("the bundled Nubols runtime was not found".into())
 }
 
 fn workspace(app: &tauri::AppHandle) -> Result<PathBuf, String> {
-    if let Ok(configured) = std::env::var("NEBULA_DESKTOP_WORKSPACE") {
+    if let Ok(configured) = std::env::var("NUBOLS_DESKTOP_WORKSPACE") {
         let path = PathBuf::from(configured);
         if !path.is_absolute() {
-            return Err("NEBULA_DESKTOP_WORKSPACE must be an absolute path".into());
+            return Err("NUBOLS_DESKTOP_WORKSPACE must be an absolute path".into());
         }
         fs::create_dir_all(&path)
             .map_err(|error| format!("cannot create workspace {}: {error}", path.display()))?;
@@ -270,9 +270,9 @@ fn start_runtime(app: &tauri::AppHandle) -> (Result<RuntimeConfig, String>, Opti
         Ok(path) => path,
         Err(error) => return (Err(error), None),
     };
-    let nebula_dir_wsl = format!("{}/.nebula", workspace_wsl.trim_end_matches('/'));
+    let nebula_dir_wsl = format!("{}/.nubols", workspace_wsl.trim_end_matches('/'));
     let token = random_token();
-    // Imports or updates Nebula's own WSL distro on first launch and after app updates.
+    // Imports or updates Nubols' own WSL distro on first launch and after app updates.
     let distro = match wsl_setup::prepare(app) {
         Ok(distro) => distro,
         Err(error) => return (Err(error), None),
@@ -290,7 +290,7 @@ fn start_runtime(app: &tauri::AppHandle) -> (Result<RuntimeConfig, String>, Opti
         Err(error) => return (Err(error), None),
     };
     let port_text = port.to_string();
-    let pid_file = format!("/tmp/nebula-desktop-{}.pid", &token[..16]);
+    let pid_file = format!("/tmp/nubols-desktop-{}.pid", &token[..16]);
     let user = wsl_setup::active_user();
     let mut command = Command::new("wsl.exe");
     command.args(["--distribution", &distro]);
@@ -302,8 +302,8 @@ fn start_runtime(app: &tauri::AppHandle) -> (Result<RuntimeConfig, String>, Opti
             "--exec",
             "sh",
             "-c",
-            r#"printf '%s\n' "$$" > "$1"; exec env NEBULA_HTTP_PORT="$6" NEBULA_HTTP_BIND=127.0.0.1 NEBULA_HTTP_TOKEN="$3" NEBULA_HTTP_ALLOWED_ORIGINS=http://tauri.localhost,https://tauri.localhost NEBULA_CLAUDE_CODE="$7" "$2" --serve --workspace "$4" --nebula-dir "$5""#,
-            "nebula-desktop-start",
+            r#"printf '%s\n' "$$" > "$1"; exec env NUBOLS_HTTP_PORT="$6" NUBOLS_HTTP_BIND=127.0.0.1 NUBOLS_HTTP_TOKEN="$3" NUBOLS_HTTP_ALLOWED_ORIGINS=http://tauri.localhost,https://tauri.localhost NUBOLS_CLAUDE_CODE="$7" "$2" --serve --workspace "$4" --nubols-dir "$5""#,
+            "nubols-desktop-start",
             &pid_file,
             &binary_wsl,
             &token,
@@ -345,7 +345,7 @@ fn start_runtime(app: &tauri::AppHandle) -> (Result<RuntimeConfig, String>, Opti
         }
         if let Ok(Some(status)) = child.try_wait() {
             return (
-                Err(format!("Nebula exited before its API was ready ({status})")),
+                Err(format!("Nubols exited before its API was ready ({status})")),
                 None,
             );
         }
@@ -360,7 +360,7 @@ fn start_runtime(app: &tauri::AppHandle) -> (Result<RuntimeConfig, String>, Opti
     }
     .stop();
     (
-        Err(format!("Nebula did not authenticate on local port {port} within 30 seconds. The port may have been claimed during startup; try again.")),
+        Err(format!("Nubols did not authenticate on local port {port} within 30 seconds. The port may have been claimed during startup; try again.")),
         None,
     )
 }
@@ -392,7 +392,7 @@ fn start_runtime(app: &tauri::AppHandle) -> (Result<RuntimeConfig, String>, Opti
 #[cfg(not(any(windows, unix)))]
 fn start_runtime(_: &tauri::AppHandle) -> (Result<RuntimeConfig, String>, Option<OwnedRuntime>) {
     (
-        Err("Nebula Desktop supports Windows (through WSL), Linux and macOS".into()),
+        Err("Nubols Desktop supports Windows (through WSL), Linux and macOS".into()),
         None,
     )
 }
@@ -436,7 +436,7 @@ pub fn run() {
             terminal::terminal_close
         ])
         .build(tauri::generate_context!())
-        .expect("error while building Nebula Desktop");
+        .expect("error while building Nubols Desktop");
 
     app.run(|handle, event| {
         if matches!(event, RunEvent::Exit | RunEvent::ExitRequested { .. }) {

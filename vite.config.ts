@@ -8,17 +8,17 @@ import { fileURLToPath } from 'node:url'
 import { spawn, type ChildProcess } from 'node:child_process'
 
 const configDir = fileURLToPath(new URL('.', import.meta.url))
-const defaultRuntimeOrigin = process.env.NEBULA_RUNTIME_ORIGIN?.replace(/\/$/, '') || 'http://127.0.0.1:7777'
+const defaultRuntimeOrigin = process.env.NUBOLS_RUNTIME_ORIGIN?.replace(/\/$/, '') || 'http://127.0.0.1:7777'
 
 let ownedRuntime: ChildProcess | null = null
 let ownedOrigin = ''
 
 function readNebulaToken() {
-  const configuredToken = process.env.NEBULA_HTTP_TOKEN?.trim()
+  const configuredToken = process.env.NUBOLS_HTTP_TOKEN?.trim()
   if (configuredToken) return configuredToken
 
   try {
-    return readFileSync(path.join(homedir(), '.nebula', 'http-token'), 'utf8').trim()
+    return readFileSync(path.join(homedir(), '.nubols', 'http-token'), 'utf8').trim()
   } catch {
     return ''
   }
@@ -27,7 +27,7 @@ function readNebulaToken() {
 type RuntimeState = 'usable' | 'foreign' | 'down'
 
 // A runtime is usable only if our token is accepted: /health answers without
-// one, so another app's runtime on the same port (Nebula Desktop's, say) would
+// one, so another app's runtime on the same port (Nubols Desktop's, say) would
 // look healthy and then refuse every request.
 async function probeRuntime(origin: string): Promise<RuntimeState> {
   const token = readNebulaToken()
@@ -44,15 +44,15 @@ async function probeRuntime(origin: string): Promise<RuntimeState> {
 }
 
 function resolveRuntimeCommand() {
-  const configured = process.env.NEBULA_BIN?.trim()
+  const configured = process.env.NUBOLS_BIN?.trim()
   if (configured) return configured
 
-  const siblingBinary = path.resolve(configDir, '../nebula-agent/nebula')
-  return existsSync(siblingBinary) ? siblingBinary : 'nebula'
+  const siblingBinary = path.resolve(configDir, '../nubols-agent/nubols')
+  return existsSync(siblingBinary) ? siblingBinary : 'nubols'
 }
 
 function resolveRuntimeWorkspace(command: string) {
-  const configured = process.env.NEBULA_WORKSPACE?.trim()
+  const configured = process.env.NUBOLS_WORKSPACE?.trim()
   if (configured) return path.resolve(configured)
   return path.isAbsolute(command) ? path.dirname(command) : process.cwd()
 }
@@ -75,7 +75,7 @@ async function ensureRuntime(): Promise<string> {
   if (ownedRuntime && ownedRuntime.exitCode === null && await probeRuntime(ownedOrigin) === 'usable') return ownedOrigin
   const state = await probeRuntime(defaultRuntimeOrigin)
   if (state === 'usable') {
-    console.info(`[nebula] using runtime at ${defaultRuntimeOrigin}`)
+    console.info(`[nubols] using runtime at ${defaultRuntimeOrigin}`)
     return defaultRuntimeOrigin
   }
   // Another runtime holds the default port with a different token: run our
@@ -85,8 +85,8 @@ async function ensureRuntime(): Promise<string> {
   if (state === 'foreign') {
     const port = await freePort()
     origin = `http://127.0.0.1:${port}`
-    env.NEBULA_HTTP_PORT = String(port)
-    console.info(`[nebula] the runtime at ${defaultRuntimeOrigin} belongs to another app; starting one on port ${port}`)
+    env.NUBOLS_HTTP_PORT = String(port)
+    console.info(`[nubols] the runtime at ${defaultRuntimeOrigin} belongs to another app; starting one on port ${port}`)
   }
 
   const command = resolveRuntimeCommand()
@@ -111,7 +111,7 @@ async function ensureRuntime(): Promise<string> {
     if (spawnErrorMessage) break
     if (child.exitCode !== null) break
     if (await probeRuntime(origin) === 'usable') {
-      console.info(`[nebula] started ${command} --serve in ${workspace} (${origin})`)
+      console.info(`[nubols] started ${command} --serve in ${workspace} (${origin})`)
       ownedOrigin = origin
       return origin
     }
@@ -121,7 +121,7 @@ async function ensureRuntime(): Promise<string> {
   ownedRuntime = null
   if (child.exitCode === null) child.kill('SIGTERM')
   const detail = spawnErrorMessage ? `: ${spawnErrorMessage}` : ''
-  console.warn(`[nebula] could not start the local runtime${detail}`)
+  console.warn(`[nubols] could not start the local runtime${detail}`)
   return origin
 }
 
@@ -137,13 +137,13 @@ function runtimeLauncher() {
   }
 
   return {
-    name: 'nebula-runtime-launcher',
+    name: 'nubols-runtime-launcher',
     configureServer: attach,
     configurePreviewServer: attach,
   }
 }
 
-// Live UI development: NEBULA_UI_SOURCE=../nebula-frontend compiles the shared
+// Live UI development: NUBOLS_UI_SOURCE=../nubols-frontend compiles the shared
 // UI from its source (with hot reload) instead of the pinned package archive.
 // Development servers only; builds always use the pinned archive.
 const uiEntries: Record<string, string> = {
@@ -161,7 +161,7 @@ const uiEntries: Record<string, string> = {
 }
 
 function uiSourceRoot(command: string) {
-  const configured = process.env.NEBULA_UI_SOURCE?.trim()
+  const configured = process.env.NUBOLS_UI_SOURCE?.trim()
   if (!configured || command !== 'serve') return null
   return path.resolve(configDir, configured)
 }
@@ -170,9 +170,9 @@ function uiSourceAliases(command: string) {
   const root = uiSourceRoot(command)
   if (!root) return []
   if (!existsSync(path.join(root, 'src/runtime/index.ts'))) {
-    throw new Error(`NEBULA_UI_SOURCE=${root} is not a nebula-frontend checkout`)
+    throw new Error(`NUBOLS_UI_SOURCE=${root} is not a nubols-frontend checkout`)
   }
-  console.info(`[nebula] shared UI from source: ${root}`)
+  console.info(`[nubols] shared UI from source: ${root}`)
   return Object.entries(uiEntries).map(([subpath, file]) => ({
     find: new RegExp(`^@nebula/runtime-ui${subpath.replace('.', '\\.')}$`),
     replacement: path.join(root, file),
@@ -181,13 +181,13 @@ function uiSourceAliases(command: string) {
 
 export default defineConfig(async ({ mode, command, isPreview }) => {
   const inspector = []
-  if (command === 'serve' && !isPreview && process.env.NEBULA_INSPECT_RAW_UI === '1') {
-    const tool = new URL('../nebula-frontend/scripts/raw-ui-inspector-vite.mjs', import.meta.url)
+  if (command === 'serve' && !isPreview && process.env.NUBOLS_INSPECT_RAW_UI === '1') {
+    const tool = new URL('../nubols-frontend/scripts/raw-ui-inspector-vite.mjs', import.meta.url)
     const { rawUiInspector } = await import(/* @vite-ignore */ tool.href)
     const source = uiSourceRoot(command)
     inspector.push(rawUiInspector([
-      { name: 'nebula-tauri/src', path: path.join(configDir, 'src') },
-      ...(source ? [{ name: 'nebula-frontend/src', path: path.join(source, 'src'), exclude: ['components/ui'] }] : []),
+      { name: 'nubols-desktop/src', path: path.join(configDir, 'src') },
+      ...(source ? [{ name: 'nubols-frontend/src', path: path.join(source, 'src'), exclude: ['components/ui'] }] : []),
     ]))
   }
   // The browser preview talks to a local runtime through /api; Tauri builds do not.
@@ -207,7 +207,7 @@ export default defineConfig(async ({ mode, command, isPreview }) => {
   server: {
     // Rust build output holds tens of thousands of folders; watching it makes
     // startup crawl. Neither it nor the frontend's dependencies are app source.
-    watch: { ignored: ['**/src-tauri/target/**', '**/src-tauri/gen/**', '**/nebula-frontend/node_modules/**', '**/nebula-frontend/dist/**'] },
+    watch: { ignored: ['**/src-tauri/target/**', '**/src-tauri/gen/**', '**/nubols-frontend/node_modules/**', '**/nubols-frontend/dist/**'] },
     // Source mode serves files from the frontend checkout too.
     fs: uiSourceRoot(command) ? { allow: [configDir, uiSourceRoot(command)!] } : undefined,
     proxy: {

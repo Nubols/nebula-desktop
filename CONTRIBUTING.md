@@ -30,7 +30,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 Verify `vendor/SHA256SUMS` and run a local secret-history scan before sharing.
 For runtime-supervision changes, also run the ignored bundled-runtime lifecycle
-test with `NEBULA_DESKTOP_TEST_RUNTIME` pointing to the verified Agent artifact.
+test with `NUBOLS_DESKTOP_TEST_RUNTIME` pointing to the verified Agent artifact.
 
 Before distributing installers, validate every platform they advertise. For
 Linux, run the [unified release pipeline](docs/linux-pipeline.md), including
@@ -47,10 +47,10 @@ publishes a release automatically; creating or pushing a tag starts no jobs.
 
 ## UI review
 
-With `../nebula-frontend` checked out, open the native Desktop inspector:
+With `../nubols-frontend` checked out, open the native Desktop inspector:
 
 ~~~sh
-NEBULA_INSPECT_RAW_UI=1 bun run desktop:dev:ui
+NUBOLS_INSPECT_RAW_UI=1 bun run desktop:dev:ui
 ~~~
 
 In the Desktop window, click **Inspect raw controls** and hover to see file

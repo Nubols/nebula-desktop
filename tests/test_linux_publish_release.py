@@ -16,7 +16,7 @@ spec.loader.exec_module(publish)
 
 class PublicationTest(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory(prefix='nebula-publication-test-')
+        temporary = tempfile.TemporaryDirectory(prefix='nubols-publication-test-')
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         self.candidate = self.root / 'candidate'
@@ -26,7 +26,7 @@ class PublicationTest(unittest.TestCase):
         self.destination = self.root / 'downloads'
         self.plan = {'schema': 1, 'publisher_sha256': publish.release.digest(SCRIPTS / 'linux_publish.py'),
                      'candidate_manifest_sha256': 'a' * 64,
-                     'files': {'releases/agent/v1.0.0/nebula.tar.gz': {
+                     'files': {'releases/agent/v1.0.0/nubols.tar.gz': {
                          'source': self.artifact.name, 'sha256': publish.release.digest(self.artifact)}},
                      'generated': {'releases/agent/latest.txt': '1.0.0\n'}}
 
@@ -52,7 +52,7 @@ class PublicationTest(unittest.TestCase):
         result = self.promote()
         live = self.destination / 'current'
         self.assertTrue(live.is_symlink())
-        self.assertEqual((live / 'releases/agent/v1.0.0/nebula.tar.gz').read_bytes(), self.artifact.read_bytes())
+        self.assertEqual((live / 'releases/agent/v1.0.0/nubols.tar.gz').read_bytes(), self.artifact.read_bytes())
         self.assertEqual((live / 'releases/agent/latest.txt').read_text(), '1.0.0\n')
         self.assertEqual(result['status'], 'published')
         self.assertEqual(self.promote()['plan_sha256'], result['plan_sha256'])
@@ -64,14 +64,14 @@ class PublicationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'changed before publication'):
             self.promote()
         self.assertEqual((self.destination / 'current').readlink(), before)
-        self.assertEqual((self.destination / 'current/releases/agent/v1.0.0/nebula.tar.gz').read_bytes(), b'exact qualified package')
+        self.assertEqual((self.destination / 'current/releases/agent/v1.0.0/nubols.tar.gz').read_bytes(), b'exact qualified package')
         self.assertTrue((self.destination / first['snapshot']).is_dir())
 
     def test_published_version_cannot_be_overwritten(self):
         self.promote()
         before = (self.destination / 'current').readlink()
         self.artifact.write_bytes(b'a different build with the same version')
-        self.plan['files']['releases/agent/v1.0.0/nebula.tar.gz']['sha256'] = publish.release.digest(self.artifact)
+        self.plan['files']['releases/agent/v1.0.0/nubols.tar.gz']['sha256'] = publish.release.digest(self.artifact)
         with self.assertRaisesRegex(ValueError, 'already exists with different bytes'):
             self.promote()
         self.assertEqual((self.destination / 'current').readlink(), before)
@@ -79,7 +79,7 @@ class PublicationTest(unittest.TestCase):
     def test_tampered_old_download_cannot_enter_a_new_snapshot(self):
         self.promote()
         live = self.destination / 'current'
-        (live / 'releases/agent/v1.0.0/nebula.tar.gz').write_bytes(b'tampered published file')
+        (live / 'releases/agent/v1.0.0/nubols.tar.gz').write_bytes(b'tampered published file')
         with self.assertRaisesRegex(ValueError, 'snapshot does not match'):
             self.promote()
 
@@ -93,15 +93,15 @@ class PublicationTest(unittest.TestCase):
 
     def test_new_release_retains_old_downloads(self):
         self.promote()
-        old = self.plan['files'].pop('releases/agent/v1.0.0/nebula.tar.gz')
+        old = self.plan['files'].pop('releases/agent/v1.0.0/nubols.tar.gz')
         self.artifact.write_bytes(b'version two')
         old['sha256'] = publish.release.digest(self.artifact)
-        self.plan['files']['releases/agent/v2.0.0/nebula.tar.gz'] = old
+        self.plan['files']['releases/agent/v2.0.0/nubols.tar.gz'] = old
         self.plan['generated']['releases/agent/latest.txt'] = '2.0.0\n'
         receipt = self.promote()
         live = self.destination / 'current'
-        self.assertEqual((live / 'releases/agent/v1.0.0/nebula.tar.gz').read_bytes(), b'exact qualified package')
-        self.assertEqual((live / 'releases/agent/v2.0.0/nebula.tar.gz').read_bytes(), b'version two')
+        self.assertEqual((live / 'releases/agent/v1.0.0/nubols.tar.gz').read_bytes(), b'exact qualified package')
+        self.assertEqual((live / 'releases/agent/v2.0.0/nubols.tar.gz').read_bytes(), b'version two')
         self.assertIsNotNone(receipt['previous'])
 
     def test_path_traversal_and_symlinks_are_rejected(self):
@@ -128,11 +128,11 @@ class PublicationTest(unittest.TestCase):
              patch.object(publish.release, 'tool_pins', side_effect=AssertionError('No build tools on host')):
             result = publish.promote_bundle(bundle, approved, self.destination)
         self.assertEqual(result['plan_sha256'], approved)
-        self.assertEqual((self.destination / 'current/releases/agent/v1.0.0/nebula.tar.gz').read_bytes(), b'exact qualified package')
+        self.assertEqual((self.destination / 'current/releases/agent/v1.0.0/nubols.tar.gz').read_bytes(), b'exact qualified package')
 
     def test_bundle_artifact_corruption_is_rejected(self):
         bundle, approved = self.export()
-        (bundle / 'payload/releases/agent/v1.0.0/nebula.tar.gz').write_bytes(b'corrupt upload')
+        (bundle / 'payload/releases/agent/v1.0.0/nubols.tar.gz').write_bytes(b'corrupt upload')
         with self.assertRaisesRegex(ValueError, 'snapshot does not match'):
             publish.promote_bundle(bundle, approved, self.destination)
         self.assertFalse(self.destination.exists())
