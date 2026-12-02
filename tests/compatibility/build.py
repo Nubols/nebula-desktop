@@ -87,6 +87,15 @@ def main():
         notices = extract_notices(agent_archive, qualification['archive_sha256'], runtime / 'notices')
         for name in ('src', 'scripts', 'release'):
             shutil.copytree(ROOT / name, context / name)
+        # Pinned packaging helpers already in the host's Tauri cache, checked
+        # against release/linux-packaging-tools.json before they are used.
+        tools = json.loads((ROOT / 'release/linux-packaging-tools.json').read_text())['tools']
+        cache = context / 'release/packaging-cache'
+        cache.mkdir(exist_ok=True)
+        for tool in tools:
+            cached = Path.home() / '.cache/tauri' / tool['name']
+            if cached.is_file() and sha(cached) == tool['sha256']:
+                shutil.copy2(cached, cache / tool['name'])
         (context / 'vendor').mkdir()
         shutil.copy2(ROOT / archive, context / archive)
         for pattern in ('package.json', 'bun.lock', 'index.html', 'tsconfig*.json', 'vite.config.ts', 'eslint.config.js'):

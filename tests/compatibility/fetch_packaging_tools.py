@@ -19,7 +19,15 @@ def main():
         path = args.directory / tool['name']
         request = urllib.request.Request(tool['url'], headers={
             'Accept': 'application/octet-stream', 'User-Agent': 'Nubols-packaging'})
-        data = path.read_bytes() if path.exists() else urllib.request.urlopen(request, timeout=60).read()
+        # build.py ships verified copies from the host cache: some upstream URLs
+        # (for example a "continuous" release) change after they were pinned.
+        local = Path(__file__).resolve().parents[2] / 'release/packaging-cache' / tool['name']
+        if path.exists():
+            data = path.read_bytes()
+        elif local.exists():
+            data = local.read_bytes()
+        else:
+            data = urllib.request.urlopen(request, timeout=60).read()
         if hashlib.sha256(data).hexdigest() != tool['sha256']:
             raise RuntimeError('Packaging helper checksum mismatch: ' + tool['name'])
         if not path.exists():
