@@ -20,10 +20,10 @@ import sys
 
 # Updater target -> file name pattern; {version} is filled in.
 BUNDLES = {
-    'windows-x86_64': 'Nebula_{version}_x64-setup.exe',
-    'linux-x86_64': 'Nebula_{version}_amd64.AppImage',
-    'darwin-aarch64': 'Nebula_{version}_aarch64.app.tar.gz',
-    'darwin-x86_64': 'Nebula_{version}_x64.app.tar.gz',
+    'windows-x86_64': 'Nubols_{version}_x64-setup.exe',
+    'linux-x86_64': 'Nubols_{version}_amd64.AppImage',
+    'darwin-aarch64': 'Nubols_{version}_aarch64.app.tar.gz',
+    'darwin-x86_64': 'Nubols_{version}_x64.app.tar.gz',
 }
 
 

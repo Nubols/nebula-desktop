@@ -186,8 +186,8 @@ jobs:
         run: |
           version=$(python3 scripts/desktop_version.py)
           bundle=src-tauri/target/release/bundle
-          cp "$bundle/macos/Nubols.app.tar.gz" "$RUNNER_TEMP/Nebula_${version}_${{ matrix.arch }}.app.tar.gz"
-          cp "$bundle/macos/Nubols.app.tar.gz.sig" "$RUNNER_TEMP/Nebula_${version}_${{ matrix.arch }}.app.tar.gz.sig"
+          cp "$bundle/macos/Nubols.app.tar.gz" "$RUNNER_TEMP/Nubols_${version}_${{ matrix.arch }}.app.tar.gz"
+          cp "$bundle/macos/Nubols.app.tar.gz.sig" "$RUNNER_TEMP/Nubols_${version}_${{ matrix.arch }}.app.tar.gz.sig"
           cp "$bundle"/dmg/*.dmg "$RUNNER_TEMP/"
       - uses: actions/upload-artifact@v4
         with:
