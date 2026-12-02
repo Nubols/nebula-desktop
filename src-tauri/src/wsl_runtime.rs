@@ -7,7 +7,7 @@ hash=$(sha256sum -- "$1")
 hash=${hash%% *}
 case "$hash" in ''|*[!0-9a-f]*) echo 'Cannot checksum the bundled runtime.' >&2; exit 1;; esac
 test "${#hash}" -eq 64
-directory="$HOME/.cache/nebula-desktop/runtimes/$hash"
+directory="$HOME/.cache/nubols-desktop/runtimes/$hash"
 mkdir -p -- "$directory"
 target="$directory/nubols"
 existing=""

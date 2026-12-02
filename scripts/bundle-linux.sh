@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-agent="$(dirname "$repo")/nebula-agent"
+agent="$(dirname "$repo")/nubols-agent"
 export PATH="$HOME/.bun/bin:$HOME/.cargo/bin:$PATH"
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
 cd "$repo"
@@ -21,7 +21,7 @@ output="${NUBOLS_BUNDLE_OUTPUT:-$HOME/Downloads/Nubols}/$version-$(date +%Y%m%d-
 mkdir -p "$output/Nubols-portable/runtime"
 cp src-tauri/target/release/bundle/deb/*.deb "$output/"
 cp src-tauri/target/release/bundle/appimage/*.AppImage "$output/"
-cp src-tauri/target/release/nebula-desktop "$output/Nubols-portable/Nubols"
+cp src-tauri/target/release/nubols-desktop "$output/Nubols-portable/Nubols"
 cp "$agent/nubols" "$output/Nubols-portable/runtime/nubols"
 chmod +x "$output/Nubols-portable/Nubols" "$output/Nubols-portable/runtime/nubols"
 "$agent/nubols" --version > "$output/Nubols-portable/runtime-version.json"

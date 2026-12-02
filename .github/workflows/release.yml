@@ -26,7 +26,7 @@ permissions:
   contents: read
 
 env:
-  AGENT_REPOSITORY: nubols/nebula-agent
+  AGENT_REPOSITORY: nubols/nubols-agent
 
 jobs:
   inputs:
@@ -79,20 +79,20 @@ jobs:
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
       NUBOLS_UPDATER_PUBKEY: ${{ vars.NUBOLS_UPDATER_PUBKEY }}
     defaults:
-      run: { shell: bash, working-directory: nebula-tauri }
+      run: { shell: bash, working-directory: nubols-desktop }
     steps:
       - uses: actions/checkout@v4
-        with: { path: nebula-tauri, persist-credentials: false }
+        with: { path: nubols-desktop, persist-credentials: false }
       - uses: actions/download-artifact@v4
-        with: { name: linux-runtime, path: nebula-agent }
+        with: { name: linux-runtime, path: nubols-agent }
       - uses: actions/download-artifact@v4
-        with: { name: wsl-image, path: nebula-tauri/release/wsl }
+        with: { name: wsl-image, path: nubols-desktop/release/wsl }
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.3.10 }
       - uses: dtolnay/rust-toolchain@stable
       - run: sha256sum --check vendor/SHA256SUMS
       - run: bun install --frozen-lockfile
-      - run: bun scripts/verify-release.ts ../nebula-agent/runtime-version.json ../nebula-agent/nubols
+      - run: bun scripts/verify-release.ts ../nubols-agent/runtime-version.json ../nubols-agent/nubols
       - run: bun test
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
       - run: python3 scripts/updater_manifest.py build-config > "$RUNNER_TEMP/updater.json"
@@ -115,13 +115,13 @@ jobs:
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
       NUBOLS_UPDATER_PUBKEY: ${{ vars.NUBOLS_UPDATER_PUBKEY }}
     defaults:
-      run: { working-directory: nebula-tauri }
+      run: { working-directory: nubols-desktop }
     steps:
       - uses: actions/checkout@v4
-        with: { path: nebula-tauri, persist-credentials: false }
+        with: { path: nubols-desktop, persist-credentials: false }
       - uses: actions/download-artifact@v4
-        with: { name: linux-runtime, path: nebula-agent }
-      - run: chmod +x ../nebula-agent/nubols
+        with: { name: linux-runtime, path: nubols-agent }
+      - run: chmod +x ../nubols-agent/nubols
       - run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf file
@@ -130,7 +130,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: sha256sum --check vendor/SHA256SUMS
       - run: bun install --frozen-lockfile
-      - run: bun scripts/verify-release.ts ../nebula-agent/runtime-version.json ../nebula-agent/nubols
+      - run: bun scripts/verify-release.ts ../nubols-agent/runtime-version.json ../nubols-agent/nubols
       - run: bun test
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
       - run: python3 scripts/updater_manifest.py build-config > "$RUNNER_TEMP/updater.json"
@@ -163,23 +163,23 @@ jobs:
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
       NUBOLS_UPDATER_PUBKEY: ${{ vars.NUBOLS_UPDATER_PUBKEY }}
     defaults:
-      run: { working-directory: nebula-tauri }
+      run: { working-directory: nubols-desktop }
     steps:
       - uses: actions/checkout@v4
-        with: { path: nebula-tauri, persist-credentials: false }
+        with: { path: nubols-desktop, persist-credentials: false }
       - uses: actions/download-artifact@v4
         with: { name: agent-archives, path: agent }
       - name: Unpack this architecture's Agent
         run: |
-          mkdir -p ../nebula-agent
-          tar -xzf "../agent/${{ matrix.agent }}" -C ../nebula-agent nubols
-          ../nebula-agent/nubols --version > ../nebula-agent/runtime-version.json
+          mkdir -p ../nubols-agent
+          tar -xzf "../agent/${{ matrix.agent }}" -C ../nubols-agent nubols
+          ../nubols-agent/nubols --version > ../nubols-agent/runtime-version.json
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.3.10 }
       - uses: dtolnay/rust-toolchain@stable
       - run: shasum -a 256 --check vendor/SHA256SUMS
       - run: bun install --frozen-lockfile
-      - run: bun scripts/verify-release.ts ../nebula-agent/runtime-version.json
+      - run: bun scripts/verify-release.ts ../nubols-agent/runtime-version.json
       - run: python3 scripts/updater_manifest.py build-config > "$RUNNER_TEMP/updater.json"
       - run: bunx tauri build --config "$RUNNER_TEMP/updater.json"
       - name: Name the bundles by architecture

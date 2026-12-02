@@ -109,7 +109,7 @@ mod tests {
         let binary = std::env::var("NUBOLS_DESKTOP_TEST_RUNTIME")
             .expect("set NUBOLS_DESKTOP_TEST_RUNTIME to the bundled agent path");
         let workspace =
-            std::env::temp_dir().join(format!("nebula-desktop-smoke-{}", std::process::id()));
+            std::env::temp_dir().join(format!("nubols-desktop-smoke-{}", std::process::id()));
         std::fs::create_dir_all(&workspace).unwrap();
         let token = "desktop-smoke-token-not-a-credential";
         let mut runtime = NativeRuntime::start(Path::new(&binary), &workspace, token).unwrap();

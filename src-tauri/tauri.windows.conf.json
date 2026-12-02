@@ -2,10 +2,10 @@
   "$schema": "https://schema.tauri.app/config/2",
   "bundle": {
     "resources": {
-      "../../nebula-agent/nubols": "runtime/nubols",
+      "../../nubols-agent/nubols": "runtime/nubols",
       "../release/wsl/nubols-rootfs.tar.gz": "wsl/nubols-rootfs.tar.gz",
       "../release/wsl/nubols-rootfs.version": "wsl/nubols-rootfs.version",
-      "../../nebula-agent/notices/": "runtime/notices/nebula-agent/"
+      "../../nubols-agent/notices/": "runtime/notices/nubols-agent/"
     }
   }
 }

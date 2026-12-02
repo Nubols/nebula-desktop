@@ -17,7 +17,7 @@ import time
 from release_tools import scanners
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORIES = {'agent': 'nebula-agent', 'frontend': 'nebula-frontend', 'desktop': 'nebula-tauri'}
+REPOSITORIES = {'agent': 'nubols-agent', 'frontend': 'nubols-frontend', 'desktop': 'nubols-desktop'}
 STAGES = ('source', 'agent-build', 'agent-qualify', 'desktop-build', 'desktop-qualify')
 DESKTOP_CHECKS = {'deb-clean-install', 'appimage-launch', 'appimage-extracted-launch', 'portable-launch',
                   'runtime-authentication', 'ui-chat', 'terminal-pty', 'native-file-picker',
@@ -270,7 +270,7 @@ def candidate_report(candidate, state):
                 or guests['status'] != 'qualified'
                 or guests['desktop_files'] != desktop['files']):
             raise ValueError('Complete qualification certificates do not match the candidate')
-        matrix = read(candidate / 'sources/nebula-agent/tests/compatibility/matrix.json')
+        matrix = read(candidate / 'sources/nubols-agent/tests/compatibility/matrix.json')
         expected = {name + ':' + session for name in matrix['vms'] for session in ('x11', 'wayland')}
         results = guests['results']
         if len(results) != len(expected) or {r['target'] + ':' + r['session'] for r in results} != expected:
@@ -455,7 +455,7 @@ def execute_stage(candidate, stage, manifest, state, work):
                  '--exit-code', '1', '--format', 'json', '--output', work / (name + '-security.json'),
                  '--skip-dirs', '.git', '--skip-dirs', 'node_modules',
                  '--skip-dirs', 'src-tauri/target', repository], repository)
-        sdk = 'nebula-agent-source:' + manifest['contracts']['agent_sdk_sha256'][:12]
+        sdk = 'nubols-agent-source:' + manifest['contracts']['agent_sdk_sha256'][:12]
         run(['docker', 'build', '--build-arg', 'BASE=' + manifest['images']['agent_checks'],
              '-f', desktop / 'tests/compatibility/agent-source.Dockerfile', '-t', sdk, desktop], desktop)
         home = work / 'agent-home'
@@ -560,7 +560,7 @@ def run_stages(candidate, until):
     with candidate_lock(candidate):
         state = read(candidate / 'state.json')
         manifest = check_inputs(candidate, state)
-        if until == 'desktop-qualify' and not (candidate / 'sources/nebula-tauri/tests/compatibility/desktop_vm.py').is_file():
+        if until == 'desktop-qualify' and not (candidate / 'sources/nubols-desktop/tests/compatibility/desktop_vm.py').is_file():
             raise RuntimeError('Pinned Desktop source has no real desktop VM harness; full qualification cannot run')
         for stage in STAGES[:STAGES.index(until) + 1]:
             prior = state['stages'].get(stage)

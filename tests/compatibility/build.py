@@ -77,7 +77,7 @@ def main():
     output.mkdir(parents=True, exist_ok=False)
     # Only explicit source inputs enter the Docker context: no homes, secrets,
     # Git history, target/, node_modules/, or unrelated historical UI archives.
-    with tempfile.TemporaryDirectory(prefix='nebula-desktop-build-') as directory:
+    with tempfile.TemporaryDirectory(prefix='nubols-desktop-build-') as directory:
         context = Path(directory) / 'desktop'
         context.mkdir()
         runtime = Path(directory) / 'runtime'
@@ -118,23 +118,23 @@ def main():
     if len(debs) != 1 or len(images) != 1:
         raise ValueError('SDK must produce exactly one main Debian package and AppImage')
     deb = debs[0]
-    with tempfile.TemporaryDirectory(prefix='nebula-desktop-deb-') as directory:
+    with tempfile.TemporaryDirectory(prefix='nubols-desktop-deb-') as directory:
         subprocess.run(['dpkg-deb', '-x', str(deb), directory], check=True)
         bundled = list(Path(directory).glob('usr/lib/**/runtime/nubols'))
         assert len(bundled) == 1 and sha(bundled[0]) == manifest['sha256']
-        verify_notices(bundled[0].parent / 'notices/nebula-agent', notices)
+        verify_notices(bundled[0].parent / 'notices/nubols-agent', notices)
     image = images[0]
-    with tempfile.TemporaryDirectory(prefix='nebula-desktop-appimage-') as directory:
+    with tempfile.TemporaryDirectory(prefix='nubols-desktop-appimage-') as directory:
         subprocess.run([str(image), '--appimage-extract'], cwd=directory,
                        stdout=subprocess.DEVNULL, check=True)
         bundled = list(Path(directory).glob('squashfs-root/usr/lib/**/runtime/nubols'))
         assert len(bundled) == 1 and sha(bundled[0]) == manifest['sha256'], 'AppImage changed Agent bytes'
-        verify_notices(bundled[0].parent / 'notices/nebula-agent', notices)
-    verify_notices(artifact / 'runtime/notices/nebula-agent', notices)
+        verify_notices(bundled[0].parent / 'notices/nubols-agent', notices)
+    verify_notices(artifact / 'runtime/notices/nubols-agent', notices)
     portable_archive(artifact, manifest['version'])
     with tarfile.open(artifact / 'Nubols-portable-linux-x86_64.tar.gz') as portable:
         for name, digest in notices.items():
-            data = portable.extractfile('Nubols-portable/runtime/notices/nebula-agent/' + name).read()
+            data = portable.extractfile('Nubols-portable/runtime/notices/nubols-agent/' + name).read()
             assert hashlib.sha256(data).hexdigest() == digest
     if not dirty and (command('git', 'rev-parse', 'HEAD') != revision or
                       command('git', 'status', '--porcelain', '--untracked-files=normal')):
@@ -154,11 +154,11 @@ def main():
     if args.with_upgrade_fixture:
         predecessor = output / 'upgrade-fixture/predecessor.deb'
         info = json.loads((output / 'upgrade-fixture/fixture.json').read_text())
-        with tempfile.TemporaryDirectory(prefix='nebula-desktop-predecessor-') as directory:
+        with tempfile.TemporaryDirectory(prefix='nubols-desktop-predecessor-') as directory:
             subprocess.run(['dpkg-deb', '-x', str(predecessor), directory], check=True)
             bundled = list(Path(directory).glob('usr/lib/**/runtime/nubols'))
             assert len(bundled) == 1 and sha(bundled[0]) == manifest['sha256']
-            verify_notices(bundled[0].parent / 'notices/nebula-agent', notices)
+            verify_notices(bundled[0].parent / 'notices/nubols-agent', notices)
         assert command('dpkg-deb', '-f', str(predecessor), 'Version') == info['version']
         result['upgrade_fixture'] = {**info, 'file': 'upgrade-fixture/predecessor.deb',
                                      'sha256': sha(predecessor)}

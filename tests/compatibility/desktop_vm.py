@@ -113,7 +113,7 @@ class Guest:
                 '    groups: [sudo, video, input]\n    sudo: ["ALL=(ALL) NOPASSWD:ALL"]\n'
                 '    shell: /bin/bash\n    ssh_authorized_keys:\n      - ' + public +
                 '\nssh_pwauth: false\ndisable_root: true\n')
-            (work / 'meta-data').write_text('instance-id: nebula-desktop-fixture\nlocal-hostname: nebula-desktop-fixture\n')
+            (work / 'meta-data').write_text('instance-id: nubols-desktop-fixture\nlocal-hostname: nubols-desktop-fixture\n')
             self.tool('genisoimage', '-quiet', '-output', '/work/seed.iso', '-volid', 'cidata',
                       '-joliet', '-rock', '/work/user-data', '/work/meta-data')
             self.tool('qemu-img', 'create', '-f', 'qcow2', '-F', 'qcow2', '-b',
@@ -219,7 +219,7 @@ def probe(candidate, source, spec, target, session, image, output, cache, extend
     debs = list(artifact.glob('*.deb'))
     if len(debs) != 1 or checksum(debs[0]) != manifest['files'][debs[0].name]:
         raise ValueError('Debian candidate checksum mismatch')
-    with tempfile.TemporaryDirectory(prefix='nebula-desktop-vm-') as directory:
+    with tempfile.TemporaryDirectory(prefix='nubols-desktop-vm-') as directory:
         work = Path(directory)
         guest = None
         try:
@@ -304,7 +304,7 @@ sudo systemctl restart getty@tty1
                 value = json.loads(guest.ssh(shlex.join(arguments), timeout=240).splitlines()[-1])
                 value['variant'] = variant
                 return value
-            tested = [exercise('/usr/bin/nebula-desktop', 'deb', extended)]
+            tested = [exercise('/usr/bin/nubols-desktop', 'deb', extended)]
             tested[0]['checks'].append('deb-clean-install')
             if transitions:
                 predecessor = manifest.get('upgrade_fixture')
@@ -328,7 +328,7 @@ sudo systemctl restart getty@tty1
                     installed = guest.ssh('dpkg-query -W ' + shlex.quote(identity)).split()[-1]
                     if installed != version:
                         raise ValueError('Package transition installed an unexpected version')
-                    result = exercise('/usr/bin/nebula-desktop', 'deb', resume=True)
+                    result = exercise('/usr/bin/nubols-desktop', 'deb', resume=True)
                     after_config = guest.ssh('sha256sum /home/tester/ReleaseWorkspace-deb/.nubols/config.json').split()[0]
                     if after_config != before_config:
                         raise ValueError('Package transition changed user configuration')

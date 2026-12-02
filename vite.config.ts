@@ -47,7 +47,7 @@ function resolveRuntimeCommand() {
   const configured = process.env.NUBOLS_BIN?.trim()
   if (configured) return configured
 
-  const siblingBinary = path.resolve(configDir, '../nebula-agent/nubols')
+  const siblingBinary = path.resolve(configDir, '../nubols-agent/nubols')
   return existsSync(siblingBinary) ? siblingBinary : 'nubols'
 }
 
@@ -143,7 +143,7 @@ function runtimeLauncher() {
   }
 }
 
-// Live UI development: NUBOLS_UI_SOURCE=../nebula-frontend compiles the shared
+// Live UI development: NUBOLS_UI_SOURCE=../nubols-frontend compiles the shared
 // UI from its source (with hot reload) instead of the pinned package archive.
 // Development servers only; builds always use the pinned archive.
 const uiEntries: Record<string, string> = {
@@ -170,7 +170,7 @@ function uiSourceAliases(command: string) {
   const root = uiSourceRoot(command)
   if (!root) return []
   if (!existsSync(path.join(root, 'src/runtime/index.ts'))) {
-    throw new Error(`NUBOLS_UI_SOURCE=${root} is not a nebula-frontend checkout`)
+    throw new Error(`NUBOLS_UI_SOURCE=${root} is not a nubols-frontend checkout`)
   }
   console.info(`[nubols] shared UI from source: ${root}`)
   return Object.entries(uiEntries).map(([subpath, file]) => ({
@@ -182,12 +182,12 @@ function uiSourceAliases(command: string) {
 export default defineConfig(async ({ mode, command, isPreview }) => {
   const inspector = []
   if (command === 'serve' && !isPreview && process.env.NUBOLS_INSPECT_RAW_UI === '1') {
-    const tool = new URL('../nebula-frontend/scripts/raw-ui-inspector-vite.mjs', import.meta.url)
+    const tool = new URL('../nubols-frontend/scripts/raw-ui-inspector-vite.mjs', import.meta.url)
     const { rawUiInspector } = await import(/* @vite-ignore */ tool.href)
     const source = uiSourceRoot(command)
     inspector.push(rawUiInspector([
-      { name: 'nebula-tauri/src', path: path.join(configDir, 'src') },
-      ...(source ? [{ name: 'nebula-frontend/src', path: path.join(source, 'src'), exclude: ['components/ui'] }] : []),
+      { name: 'nubols-desktop/src', path: path.join(configDir, 'src') },
+      ...(source ? [{ name: 'nubols-frontend/src', path: path.join(source, 'src'), exclude: ['components/ui'] }] : []),
     ]))
   }
   // The browser preview talks to a local runtime through /api; Tauri builds do not.
@@ -207,7 +207,7 @@ export default defineConfig(async ({ mode, command, isPreview }) => {
   server: {
     // Rust build output holds tens of thousands of folders; watching it makes
     // startup crawl. Neither it nor the frontend's dependencies are app source.
-    watch: { ignored: ['**/src-tauri/target/**', '**/src-tauri/gen/**', '**/nebula-frontend/node_modules/**', '**/nebula-frontend/dist/**'] },
+    watch: { ignored: ['**/src-tauri/target/**', '**/src-tauri/gen/**', '**/nubols-frontend/node_modules/**', '**/nubols-frontend/dist/**'] },
     // Source mode serves files from the frontend checkout too.
     fs: uiSourceRoot(command) ? { allow: [configDir, uiSourceRoot(command)!] } : undefined,
     proxy: {

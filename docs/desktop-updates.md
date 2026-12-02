@@ -42,12 +42,12 @@ Then in this repository's GitHub settings:
 - secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: its password, if you set one,
 - variable `NUBOLS_UPDATER_PUBKEY`: the contents of `~/.tauri/nubols-updater.key.pub`
   (the workflow writes it into the app's config with `scripts/updater_manifest.py build-config`),
-- secret `NUBOLS_RELEASE_READ_TOKEN`: only while `nebula-agent` is private, a
+- secret `NUBOLS_RELEASE_READ_TOKEN`: only while `nubols-agent` is private, a
   token that can read its releases.
 
 ## Make a release
 
-1. Publish the Agent release first (see `docs/releases.md` in nebula-agent),
+1. Publish the Agent release first (see `docs/releases.md` in nubols-agent),
    then pin Desktop to it. This verifies the archive and records its version,
    revision and checksum in `release/runtime.json`:
 

@@ -73,7 +73,7 @@ impl OwnedRuntime {
                 stop.args([
                     "--exec", "sh", "-c",
                     r#"if test -r "$1"; then pid=$(cat "$1"); kill "$pid" 2>/dev/null || true; rm -f "$1"; fi"#,
-                    "nebula-desktop-stop", &pid_file,
+                    "nubols-desktop-stop", &pid_file,
                 ]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
                 stop.creation_flags(CREATE_NO_WINDOW);
                 let _ = stop.status();
@@ -290,7 +290,7 @@ fn start_runtime(app: &tauri::AppHandle) -> (Result<RuntimeConfig, String>, Opti
         Err(error) => return (Err(error), None),
     };
     let port_text = port.to_string();
-    let pid_file = format!("/tmp/nebula-desktop-{}.pid", &token[..16]);
+    let pid_file = format!("/tmp/nubols-desktop-{}.pid", &token[..16]);
     let user = wsl_setup::active_user();
     let mut command = Command::new("wsl.exe");
     command.args(["--distribution", &distro]);
@@ -303,7 +303,7 @@ fn start_runtime(app: &tauri::AppHandle) -> (Result<RuntimeConfig, String>, Opti
             "sh",
             "-c",
             r#"printf '%s\n' "$$" > "$1"; exec env NUBOLS_HTTP_PORT="$6" NUBOLS_HTTP_BIND=127.0.0.1 NUBOLS_HTTP_TOKEN="$3" NUBOLS_HTTP_ALLOWED_ORIGINS=http://tauri.localhost,https://tauri.localhost NUBOLS_CLAUDE_CODE="$7" "$2" --serve --workspace "$4" --nubols-dir "$5""#,
-            "nebula-desktop-start",
+            "nubols-desktop-start",
             &pid_file,
             &binary_wsl,
             &token,

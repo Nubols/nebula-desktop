@@ -23,7 +23,7 @@ def main():
     assert len(appdirs) == len(images) == 1, 'Expected one AppImage candidate'
     runtimes = list(appdirs[0].glob('usr/lib/**/runtime/nubols'))
     assert len(runtimes) == 1, 'Expected one bundled runtime'
-    shutil.copy2('/workspace/nebula-agent/nubols', runtimes[0])
+    shutil.copy2('/workspace/nubols-agent/nubols', runtimes[0])
     hook = appdirs[0] / 'apprun-hooks/linuxdeploy-plugin-gtk.sh'
     hook.write_text(preserve_display_backend(hook.read_text()))
     # Invoke only the output plugin: running linuxdeploy again would rewrite

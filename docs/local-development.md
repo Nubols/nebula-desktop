@@ -6,16 +6,16 @@ Agent. It does not require a Cloud account.
 ## Linux
 
 Install Bun 1.3.10, Rust and [Tauri's Linux prerequisites](https://v2.tauri.app/start/prerequisites/).
-Build `nubols` in a sibling `nebula-agent` checkout. From the Desktop root:
+Build `nubols` in a sibling `nubols-agent` checkout. From the Desktop root:
 
 ```sh
 bun install --frozen-lockfile
-NUBOLS_DESKTOP_RUNTIME="$(realpath ../nebula-agent/nubols)" bun run desktop:dev
+NUBOLS_DESKTOP_RUNTIME="$(realpath ../nubols-agent/nubols)" bun run desktop:dev
 ```
 
 `NUBOLS_DESKTOP_RUNTIME` can point to another Agent binary. To create local
 bundles, use `bash scripts/bundle-linux.sh`; this helper expects the sibling
-checkout to be named `nebula-agent`. It builds against your local system, so its
+checkout to be named `nubols-agent`. It builds against your local system, so its
 AppImage does not guarantee compatibility with older distributions. Qualified
 releases use the [Linux pipeline](linux-pipeline.md).
 
@@ -46,7 +46,7 @@ Linux runtime diagnostics are written to `.nubols/desktop-runtime.log`.
 ## Develop the shared UI
 
 Normal builds use the pinned UI archive. For live source changes, check out
-`nebula-frontend` beside Desktop and run:
+`nubols-frontend` beside Desktop and run:
 
 ```sh
 bun run desktop:dev:ui

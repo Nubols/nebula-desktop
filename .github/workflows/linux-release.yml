@@ -38,24 +38,24 @@ jobs:
           python3 coordinator/scripts/linux_release.py ci-input
       - uses: actions/checkout@v4
         with:
-          repository: nubols/nebula-agent
+          repository: nubols/nubols-agent
           ref: ${{ steps.pins.outputs.agent }}
-          path: repositories/nebula-agent
+          path: repositories/nubols-agent
           fetch-depth: 0
           token: ${{ secrets.NUBOLS_RELEASE_READ_TOKEN }}
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: nubols/nebula-frontend
+          repository: nubols/nubols-frontend
           ref: ${{ steps.pins.outputs.frontend }}
-          path: repositories/nebula-frontend
+          path: repositories/nubols-frontend
           fetch-depth: 0
           token: ${{ secrets.NUBOLS_RELEASE_READ_TOKEN }}
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           ref: ${{ steps.pins.outputs.desktop }}
-          path: repositories/nebula-tauri
+          path: repositories/nubols-desktop
           fetch-depth: 0
           persist-credentials: false
       - name: Run the same qualification entry point as local builds

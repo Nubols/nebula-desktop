@@ -33,7 +33,7 @@
       "nsis"
     ],
     "resources": {
-      "../../nebula-agent/nubols": "runtime/nubols"
+      "../../nubols-agent/nubols": "runtime/nubols"
     }
   },
   "plugins": {

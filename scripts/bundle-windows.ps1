@@ -2,8 +2,8 @@
 [CmdletBinding()]
 param(
     [string]$Distro = 'Ubuntu',
-    [string]$DesktopRepo = '/home/jorge/nebula-tauri',
-    [string]$AgentRepo = '/home/jorge/nebula-agent',
+    [string]$DesktopRepo = '/home/jorge/nubols-desktop',
+    [string]$AgentRepo = '/home/jorge/nubols-agent',
     [string]$OutputDirectory = "$env:USERPROFILE\Downloads\Nubols",
     [string]$CargoCache = "$env:LOCALAPPDATA\NebulaBuildCache\target",
     # Kept between builds so node_modules and Cargo's incremental state survive.
@@ -35,7 +35,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Cannot enumerate frontend source files.' }
 $stage = [IO.Path]::GetFullPath($StageDirectory)
 if ([IO.Path]::GetFileName($stage) -ne 'stage') { throw 'StageDirectory must be a folder named stage.' }
 if ($Clean -and (Test-Path -LiteralPath $stage)) { Remove-Item -LiteralPath $stage -Recurse -Force }
-$source = Join-Path $stage 'nebula-tauri'
+$source = Join-Path $stage 'nubols-desktop'
 $unc = "\\wsl.localhost\$Distro" + $DesktopRepo.Replace('/', '\')
 $keys = @('NUBOLS_BUILD_SOURCE', 'NUBOLS_BUN', 'NUBOLS_VCVARS', 'CARGO_TARGET_DIR', 'CARGO_BUILD_JOBS')
 $saved = @{}
@@ -85,7 +85,7 @@ try {
             Copy-Item -LiteralPath $built -Destination $target -Force
         }
     }
-    $agentStage = Join-Path $stage 'nebula-agent'
+    $agentStage = Join-Path $stage 'nubols-agent'
     New-Item -ItemType Directory -Path $agentStage -Force | Out-Null
     $agentBinary = "\\wsl.localhost\$Distro" + $AgentRepo.Replace('/', '\') + '\nubols'
     Copy-Item -LiteralPath $agentBinary -Destination (Join-Path $agentStage 'nubols')
@@ -128,7 +128,7 @@ if errorlevel 1 exit /b 1
 pushd "%NUBOLS_BUILD_SOURCE%"
 call "%NUBOLS_BUN%" install --frozen-lockfile
 if errorlevel 1 exit /b 2
-call "%NUBOLS_BUN%" scripts/verify-release.ts ../nebula-agent/runtime-version.json ../nebula-agent/nubols
+call "%NUBOLS_BUN%" scripts/verify-release.ts ../nubols-agent/runtime-version.json ../nubols-agent/nubols
 if errorlevel 1 exit /b 4
 call "%NUBOLS_BUN%" run desktop:build
 if errorlevel 1 exit /b 3
@@ -144,10 +144,10 @@ popd
     Copy-Item -LiteralPath $installer.FullName -Destination $output
     $portable = Join-Path $output 'Nubols-portable'
     New-Item -ItemType Directory -Path (Join-Path $portable 'runtime') -Force | Out-Null
-    Copy-Item -LiteralPath (Join-Path $release 'nebula-desktop.exe') -Destination (Join-Path $portable 'Nubols.exe')
+    Copy-Item -LiteralPath (Join-Path $release 'nubols-desktop.exe') -Destination (Join-Path $portable 'Nubols.exe')
     Copy-Item -LiteralPath (Join-Path $agentStage 'nubols') -Destination (Join-Path $portable 'runtime\nubols')
     New-Item -ItemType Directory -Path (Join-Path $portable 'runtime\notices') -Force | Out-Null
-    Copy-Item -LiteralPath $notices -Destination (Join-Path $portable 'runtime\notices\nebula-agent') -Recurse
+    Copy-Item -LiteralPath $notices -Destination (Join-Path $portable 'runtime\notices\nubols-agent') -Recurse
     $agentVersion = & wsl.exe -d $Distro -- "$AgentRepo/nubols" --version
     if ($LASTEXITCODE -ne 0) { throw 'Cannot record bundled runtime version.' }
     $agentVersion | Set-Content -LiteralPath (Join-Path $portable 'runtime-version.json') -Encoding UTF8

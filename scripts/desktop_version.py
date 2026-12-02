@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CONF, CARGO, LOCK, PACKAGE = (ROOT / 'src-tauri/tauri.conf.json', ROOT / 'src-tauri/Cargo.toml',
                               ROOT / 'src-tauri/Cargo.lock', ROOT / 'package.json')
 SEMVER = re.compile(r'^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$')
-CARGO_VERSION = re.compile(r'(\[package\]\nname = "nebula-desktop"\nversion = ")([^"]+)(")')
-LOCK_VERSION = re.compile(r'(name = "nebula-desktop"\nversion = ")([^"]+)(")')
+CARGO_VERSION = re.compile(r'(\[package\]\nname = "nubols-desktop"\nversion = ")([^"]+)(")')
+LOCK_VERSION = re.compile(r'(name = "nubols-desktop"\nversion = ")([^"]+)(")')
 
 
 def versions():

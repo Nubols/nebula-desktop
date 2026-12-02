@@ -47,7 +47,7 @@ publishes a release automatically; creating or pushing a tag starts no jobs.
 
 ## UI review
 
-With `../nebula-frontend` checked out, open the native Desktop inspector:
+With `../nubols-frontend` checked out, open the native Desktop inspector:
 
 ~~~sh
 NUBOLS_INSPECT_RAW_UI=1 bun run desktop:dev:ui

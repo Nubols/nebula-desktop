@@ -28,7 +28,7 @@ def describe(candidate):
         report = release.candidate_report(candidate, state)
         if report['status'] != 'qualified-not-published':
             raise ValueError('Only a fully qualified candidate can be published')
-        publisher = candidate / 'sources/nebula-tauri/scripts/linux_publish.py'
+        publisher = candidate / 'sources/nubols-desktop/scripts/linux_publish.py'
         if not publisher.is_file() or release.digest(publisher) != release.digest(__file__):
             raise ValueError('Run the publisher from the pinned Desktop revision')
         agent = candidate / state['stages']['agent-build']['data']['release']
@@ -44,7 +44,7 @@ def describe(candidate):
         agent_root = 'releases/agent/v' + versions['agent'] + '/'
         for name in ('nubols-linux-x86_64.tar.gz', 'SHA256SUMS'):
             add(agent / ('v' + versions['agent']) / name, agent_root + name)
-        add(candidate / 'sources/nebula-agent/scripts/install.sh', 'install.sh')
+        add(candidate / 'sources/nubols-agent/scripts/install.sh', 'install.sh')
         desktop_root = 'releases/desktop/v' + versions['desktop'] + '/'
         for pattern in ('*.deb', '*.AppImage', '*portable*.tar.gz'):
             matches = list((desktop / 'artifact').glob(pattern))

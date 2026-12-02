@@ -73,9 +73,9 @@ treats the WSL share as remote.
 
 ~~~powershell
 $runner = Join-Path $env:TEMP 'nubols-check-wsl2-release.ps1'
-Copy-Item '\wsl.localhost\Ubuntu\home\jorge\nebula-tauri\scripts\check-wsl2-release.ps1' $runner
+Copy-Item '\wsl.localhost\Ubuntu\home\jorge\nubols-desktop\scripts\check-wsl2-release.ps1' $runner
 $candidate = '/home/jorge/release-candidates/nubols-beta/candidate'
-wsl.exe -d Ubuntu --exec python3 "$candidate/sources/nebula-tauri/scripts/linux_release.py" run --candidate $candidate
+wsl.exe -d Ubuntu --exec python3 "$candidate/sources/nubols-desktop/scripts/linux_release.py" run --candidate $candidate
 if ($LASTEXITCODE -ne 0) { throw 'Linux qualification failed.' }
 & $runner -Candidate $candidate -StateRoot 'D:\NebulaReleaseChecks'
 ~~~
@@ -277,7 +277,7 @@ transfer bundle outside the served download tree.
 
 The Desktop builder verifies the qualified Agent archive checksum and copies its
 `LICENSE`, `THIRD_PARTY_NOTICES.md` and `licenses/` files into
-`runtime/notices/nebula-agent/`. These notices apply to the bundled Agent and its
+`runtime/notices/nubols-agent/`. These notices apply to the bundled Agent and its
 third-party code. They do not assign a license to the Desktop host or shared UI.
 The builder compares every notice file with the original archive in the Debian
 package, AppImage, portable archive and upgrade fixture. Missing or changed

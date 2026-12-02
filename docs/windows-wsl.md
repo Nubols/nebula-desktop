@@ -53,7 +53,7 @@ project; selecting a project does not move the app's session storage.
 ## Runtime executable cache
 
 Windows startup reads the bundled Agent and stages a verified copy under the
-selected Linux user's ~/.cache/nebula-desktop/runtimes/<sha256>/nubols.
+selected Linux user's ~/.cache/nubols-desktop/runtimes/<sha256>/nubols.
 Validation and normal launches execute that Linux copy. Reusing the installer
 path directly can hit stale executable mappings in WSL after an in-place Windows
 installer update, even when its file checksum is correct.

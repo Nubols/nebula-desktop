@@ -30,9 +30,9 @@ pub fn translate(raw: &str, distro: &str) -> Result<String, String> {
 mod tests {
     use super::*;
     #[test] fn translates_picker_unc_forms() {
-        for path in [r"\\wsl.localhost\Ubuntu\home\jorge\nebula-agent", r"\\?\UNC\wsl.localhost\Ubuntu\home\jorge\nebula-agent",
-                     r"UNC/wsl.localhost/Ubuntu/home/jorge/nebula-agent", r"\\wsl$\Ubuntu\home\jorge\nebula-agent"] {
-            assert_eq!(translate(path, "Ubuntu").unwrap(), "/home/jorge/nebula-agent");
+        for path in [r"\\wsl.localhost\Ubuntu\home\jorge\nubols-agent", r"\\?\UNC\wsl.localhost\Ubuntu\home\jorge\nubols-agent",
+                     r"UNC/wsl.localhost/Ubuntu/home/jorge/nubols-agent", r"\\wsl$\Ubuntu\home\jorge\nubols-agent"] {
+            assert_eq!(translate(path, "Ubuntu").unwrap(), "/home/jorge/nubols-agent");
         }
         assert_eq!(translate(r"\\?\UNC\WSL.LOCALHOST\ubuntu\home\a folder", "Ubuntu").unwrap(), "/home/a folder");
     }

@@ -6,7 +6,7 @@ retain their own licenses and notices.
 - The pinned **Nubols Agent** archive carries its MIT license, third-party
   notices and individual license files. The controlled Linux builder verifies
   their checksums and includes them in every package under
-  `runtime/notices/nebula-agent/`.
+  `runtime/notices/nubols-agent/`.
 - The compiled **Nubols runtime UI** package carries its MIT license,
   third-party notices, font licenses and provider-icon provenance. Preserve
   these files when bundling its compiled code and assets.

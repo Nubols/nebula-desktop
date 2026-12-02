@@ -41,7 +41,7 @@ if ($StateRoot -notmatch '^[A-Za-z]:\\') { throw 'StateRoot must be on a local W
 $base = @('-d', $BuildDistro, '--exec')
 $wslVersion = Invoke-Wsl @('--version')
 $windows = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
-$owner = $Candidate.TrimEnd('/') + '/sources/nebula-tauri'
+$owner = $Candidate.TrimEnd('/') + '/sources/nubols-desktop'
 $null = Invoke-Wsl ($base + @('python3', "$owner/scripts/linux_release.py", 'report', '--candidate', $Candidate))
 $report = Invoke-Wsl ($base + @('cat', "$Candidate/report.json")) | ConvertFrom-Json
 if ($report.status -ne 'qualified-not-published') { throw 'The Linux candidate must be qualified first.' }
@@ -118,7 +118,7 @@ foreach ($target in $Ubuntu | Select-Object -Unique) {
             $container = Invoke-Wsl ($base + @('docker', 'create', '--pull', 'never', '--platform', 'linux/amd64', $image))
             if ($container -notmatch '^[a-f0-9]{64}$') { throw 'Unexpected Docker container identifier.' }
             $null = Invoke-Wsl ($base + @('docker', 'export', '--output', "$mount/rootfs.tar", $container))
-            $null = Invoke-Wsl ($base + @('tar', '-cf', "$mount/source.tar", '-C', "$Candidate/sources/nebula-agent",
+            $null = Invoke-Wsl ($base + @('tar', '-cf', "$mount/source.tar", '-C', "$Candidate/sources/nubols-agent",
                 'scripts/install.sh', 'tests/compatibility/install_test.py', 'tests/compatibility/run.py',
                 '--exclude=__pycache__', 'tests/compatibility/fixtures'))
             $null = Invoke-Wsl ($base + @('tar', '-cf', "$mount/release.tar", '-C', "$Candidate/$release", 'latest.txt', "v$version", 'upgrade-fixture'))

@@ -75,7 +75,7 @@ class ReleaseTest(unittest.TestCase):
         changed = self.write('agent', 'VERSION', 'developer-work-in-progress\n')
         self.prepare()
         self.assertEqual(changed.read_text(), 'developer-work-in-progress\n')
-        self.assertEqual((self.candidate / 'sources/nebula-agent/VERSION').read_text(), '0.1.1\n')
+        self.assertEqual((self.candidate / 'sources/nubols-agent/VERSION').read_text(), '0.1.1\n')
         state = release.read(self.candidate / 'state.json')
         self.assertEqual(release.candidate_report(self.candidate, state)['status'], 'incomplete')
 
@@ -134,8 +134,8 @@ class ReleaseTest(unittest.TestCase):
     def test_prepare_refuses_outputs_inside_a_source_checkout(self):
         with self.assertRaisesRegex(ValueError, 'outside'):
             release.prepare(self.manifest_path, self.repositories,
-                            self.repositories / 'nebula-agent/candidate')
-        self.assertFalse((self.repositories / 'nebula-agent/candidate').exists())
+                            self.repositories / 'nubols-agent/candidate')
+        self.assertFalse((self.repositories / 'nubols-agent/candidate').exists())
 
     def test_declared_image_cannot_silently_differ_from_actual_builder(self):
         self.manifest['images']['agent'] = 'other:1@sha256:' + 'c' * 64
@@ -146,7 +146,7 @@ class ReleaseTest(unittest.TestCase):
     def test_manifest_and_checkout_changes_block_resume(self):
         self.prepare()
         state = release.read(self.candidate / 'state.json')
-        p = self.candidate / 'sources/nebula-agent/VERSION'
+        p = self.candidate / 'sources/nubols-agent/VERSION'
         p.write_text('changed\n')
         with self.assertRaisesRegex(ValueError, 'checkout changed'):
             release.check_inputs(self.candidate, state)

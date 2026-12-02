@@ -11,7 +11,7 @@ import time
 import urllib.request
 
 previous, current = map(lambda path: str(Path(path).resolve()), sys.argv[1:3])
-with tempfile.TemporaryDirectory(prefix='nebula-desktop-upgrade-') as directory:
+with tempfile.TemporaryDirectory(prefix='nubols-desktop-upgrade-') as directory:
     root = Path(directory)
     state = root / '.nubols'
     (state / 'chats').mkdir(parents=True)

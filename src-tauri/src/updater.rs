@@ -297,7 +297,7 @@ fn replace_app(new_appimage: &Path) -> Result<(), String> {
 
 #[cfg(target_os = "macos")]
 fn replace_app(archive: &Path) -> Result<(), String> {
-    // .../Nubols.app/Contents/MacOS/nebula-desktop -> .../Nubols.app
+    // .../Nubols.app/Contents/MacOS/nubols-desktop -> .../Nubols.app
     let executable = std::env::current_exe().map_err(|error| error.to_string())?;
     let bundle = executable.ancestors().nth(3).ok_or("cannot find the app bundle")?.to_path_buf();
     let parent = bundle.parent().ok_or("cannot find the app folder")?;
@@ -380,7 +380,7 @@ mod tests {
         );
         if cfg!(target_os = "linux") {
             assert_eq!(unsupported_reason(true, Path::new("/home/me/Nubols.AppImage"), true), None);
-            assert!(unsupported_reason(true, Path::new("/usr/bin/nebula-desktop"), false).unwrap().contains(".deb"));
+            assert!(unsupported_reason(true, Path::new("/usr/bin/nubols-desktop"), false).unwrap().contains(".deb"));
         }
     }
 
