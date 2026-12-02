@@ -13,10 +13,10 @@ class UpdaterManifestTest(unittest.TestCase):
     def test_lists_signed_bundles_with_stable_urls(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / 'Nebula_0.2.0_x64-setup.exe').write_bytes(b'exe')
-            (root / 'Nebula_0.2.0_x64-setup.exe.sig').write_text('c2lnbmF0dXJl\n')
-            (root / 'Nebula_0.2.0_amd64.AppImage').write_bytes(b'appimage')
-            (root / 'Nebula_0.2.0_amd64.AppImage.sig').write_text('YXBwaW1hZ2U=')
+            (root / 'Nubols_0.2.0_x64-setup.exe').write_bytes(b'exe')
+            (root / 'Nubols_0.2.0_x64-setup.exe.sig').write_text('c2lnbmF0dXJl\n')
+            (root / 'Nubols_0.2.0_amd64.AppImage').write_bytes(b'appimage')
+            (root / 'Nubols_0.2.0_amd64.AppImage.sig').write_text('YXBwaW1hZ2U=')
             data = updater_manifest.manifest(root, '0.2.0', 'https://nubols.com/releases/desktop/', 'Notes',
                                              datetime(2026, 11, 27, 12, 0, 0, 5, tzinfo=timezone.utc))
         self.assertEqual(data['version'], '0.2.0')
@@ -24,15 +24,15 @@ class UpdaterManifestTest(unittest.TestCase):
         self.assertEqual(sorted(data['platforms']), ['linux-x86_64', 'windows-x86_64'])
         self.assertEqual(data['platforms']['windows-x86_64'], {
             'signature': 'c2lnbmF0dXJl',
-            'url': 'https://nubols.com/releases/desktop/v0.2.0/Nebula_0.2.0_x64-setup.exe'})
+            'url': 'https://nubols.com/releases/desktop/v0.2.0/Nubols_0.2.0_x64-setup.exe'})
 
     def test_refuses_an_unsigned_bundle(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / 'Nebula_0.2.0_amd64.AppImage').write_bytes(b'appimage')
+            (root / 'Nubols_0.2.0_amd64.AppImage').write_bytes(b'appimage')
             with self.assertRaises(SystemExit):
                 updater_manifest.manifest(root, '0.2.0', 'https://nubols.com/releases/desktop')
-            (root / 'Nebula_0.2.0_amd64.AppImage').unlink()
+            (root / 'Nubols_0.2.0_amd64.AppImage').unlink()
             with self.assertRaises(SystemExit):
                 updater_manifest.manifest(root, '0.2.0', 'https://nubols.com/releases/desktop')
 

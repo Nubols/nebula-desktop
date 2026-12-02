@@ -98,7 +98,7 @@ python3 scripts/updater_manifest.py build-config --insecure-transport > /tmp/upd
 bunx tauri build --bundles appimage --config src-tauri/tauri.linux.conf.json --config /tmp/updater.json
 # raise the version, build again, then write latest.json for the newer build:
 python3 scripts/updater_manifest.py --directory <bundles> --version 0.2.1 --base-url http://127.0.0.1:8765 --output <bundles>/latest.json
-NUBOLS_UPDATE_ENDPOINT=http://127.0.0.1:8765/latest.json ./Nebula_0.2.0_amd64.AppImage
+NUBOLS_UPDATE_ENDPOINT=http://127.0.0.1:8765/latest.json ./Nubols_0.2.0_amd64.AppImage
 ```
 
 `dangerousInsecureTransportProtocol` is only for this test: release builds

@@ -37,7 +37,7 @@ before distributing an installer.
 
 ## Workspaces
 
-The default is `~/NebulaWorkspace` on Linux and `%USERPROFILE%\NebulaWorkspace`
+The default is `~/NubolsWorkspace` on Linux and `%USERPROFILE%\NubolsWorkspace`
 on Windows. Set `NUBOLS_DESKTOP_WORKSPACE` to an absolute path for a separate
 workspace. Chats, credentials and usage live under its `.nubols` directory and
 persist across app updates. Back it up before importing or replacing data.

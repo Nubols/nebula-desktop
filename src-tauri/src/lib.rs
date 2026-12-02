@@ -254,7 +254,7 @@ fn workspace(app: &tauri::AppHandle) -> Result<PathBuf, String> {
         .path()
         .home_dir()
         .map_err(|error| format!("cannot locate the home directory: {error}"))?
-        .join("NebulaWorkspace");
+        .join("NubolsWorkspace");
     fs::create_dir_all(&path)
         .map_err(|error| format!("cannot create workspace {}: {error}", path.display()))?;
     Ok(path)
